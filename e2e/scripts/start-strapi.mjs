@@ -6,9 +6,10 @@
  * database env is set here rather than there.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { E2E_DB_DIR, E2E_DB_FILE, E2E_DB_FILENAME, SERVER_DIR, SOURCE_DB_FILE } from "./e2e-db.mjs";
 
 /** @param {string} relative */
@@ -24,6 +25,18 @@ const source = new Database(SOURCE_DB_FILE, { readonly: true, fileMustExist: tru
 await source.backup(E2E_DB_FILE);
 source.close();
 console.log(`[e2e] Database copied to ${path.relative(process.cwd(), E2E_DB_FILE)}`);
+
+// server/public/uploads is not committed, so in CI the fixture's own files are missing. The ones
+// the docs screenshots show and no generated image stands in for (the logos of the header and
+// the footer) are committed in e2e/fixtures/uploads and copied over here - only when missing,
+// so a dev upload of the same name is never overwritten (they are left in place afterwards).
+const FIXTURE_UPLOADS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../fixtures/uploads");
+const UPLOADS = path.join(SERVER_DIR, "public", "uploads");
+mkdirSync(UPLOADS, { recursive: true });
+for (const file of readdirSync(FIXTURE_UPLOADS)) {
+  const target = path.join(UPLOADS, file);
+  if (!existsSync(target)) copyFileSync(path.join(FIXTURE_UPLOADS, file), target);
+}
 
 // `strapi start` runs the compiled dist/, which is stale when the dev Strapi is not running.
 // tsc still emits on type errors, so its exit code only warrants a warning here.
