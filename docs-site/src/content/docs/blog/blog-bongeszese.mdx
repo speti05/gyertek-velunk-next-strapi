@@ -1,0 +1,58 @@
+---
+title: Blog böngészése
+description: Hol olvashatod a blogbejegyzéseinket, hogyan kereshetsz köztük, hogyan lapozhatsz, és mit mutat egy bejegyzés oldala.
+usecases: [UC-BLOG-01, UC-BLOG-02, UC-BLOG-03]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+A **Blog** menüpont (`/blog`) alatt túrázási tippeket, felszerelési tanácsokat és egyéb
+írásainkat találod. A blog olvasásához nem kell bejelentkezned.
+
+## A bejegyzések listája és egy bejegyzés oldala
+
+<TestCoverage id="UC-BLOG-01" />
+
+A listában a legutóbb megjelent bejegyzések állnak elöl, oldalanként legfeljebb **kilenc**. A
+kártyán látod a bejegyzés **címét**, **dátumát** és rövid leírását.
+
+<Screenshot name="UC-BLOG-01-list" alt="A blogbejegyzések listája kártyákkal" />
+
+Kattints egy kártyára, és megnyílik a bejegyzés. A nagy kép fölött látod a **címét**, a
+**szerzőjét** és a **dátumát**. Ha a bejegyzés fejezetekre tagolódik, a kép alján a
+fejezetek listája is megjelenik – egy fejezet nevére kattintva az oldal egyenesen oda görget.
+
+<Screenshot name="UC-BLOG-01-page" alt="Egy blogbejegyzés oldalának teteje: cím, szerző, dátum és a fejezetek listája" />
+
+A bejegyzés alatt a **Blogunk** listában további bejegyzéseket találsz.
+
+## Keresés a bejegyzések között
+
+<TestCoverage id="UC-BLOG-02" />
+
+A lista fölötti keresőmezőbe írj be egy szót – a lista gépelés közben frissül. A keresés a
+bejegyzés **címében és leírásában** is keres, és a kis- és nagybetű nem számít.
+
+<Screenshot name="UC-BLOG-02-found" alt="A keresés eredménye: egy blogbejegyzés, amelynek a leírása tartalmazza a keresett szót" />
+
+A keresett szó a böngésző címsorába is bekerül, így frissítés után, vagy ha elküldöd a linket,
+ugyanazt a találati listát látod.
+
+Ha egy bejegyzés sem felel meg a keresésnek, a **Nincs találat** üzenet jelenik meg. Töröld ki
+a keresőmező tartalmát, és újra az összes bejegyzés látszik.
+
+<Screenshot name="UC-BLOG-02-no-match" alt="Nincs találat üzenet a blog listájában" />
+
+## Lapozás
+
+<TestCoverage id="UC-BLOG-03" />
+
+Kilencnél több bejegyzésnél (vagy találatnál) a lista alatt megjelenik a **lapozó**: középen
+látod, hányadik oldalon jársz (*Oldal 1 / 2*), a nyilakkal pedig előre-hátra léphetsz. Az első
+oldalon a bal, az utolsón a jobb nyíl szürke.
+
+<Screenshot name="UC-BLOG-03-pager" alt="A blog listájának lapozója" />
+
+- A lapozás a keresés eredményén belül történik.
+- Új keresésnél a lista az **első oldalról** indul újra.
+- Ha minden találat elfér egy oldalon, a lapozó nem jelenik meg.

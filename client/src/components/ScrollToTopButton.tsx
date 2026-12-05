@@ -2,6 +2,7 @@
 
 import { useTexts } from "@/context/locale-context";
 import { useHeaderCollapsed } from "@/hooks/use-header-collapsed";
+import { scrollWindowTo } from "@/utils/scroll";
 import CustomTooltip from "./custom-ui-components/custom-tooltip/custom-tooltip";
 import CustomIconButton from "./custom-ui-components/custom-icon-button/custom-icon-button";
 import CustomIcon from "./custom-ui-components/custom-icon/custom-icon";
@@ -15,11 +16,6 @@ import CustomIcon from "./custom-ui-components/custom-icon/custom-icon";
 export function ScrollToTopButton() {
   const isCollapsed = useHeaderCollapsed();
   const { SCROLL_TO_TOP_LABEL } = useTexts();
-
-  const scrollToTop = () => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
-  };
 
   const className = ["scroll-to-top", isCollapsed ? "scroll-to-top--visible" : ""]
     .filter(Boolean)
@@ -35,7 +31,7 @@ export function ScrollToTopButton() {
             type="button"
             className="scroll-to-top__button"
             aria-label={SCROLL_TO_TOP_LABEL}
-            onClick={scrollToTop}
+            onClick={() => scrollWindowTo(0)}
           >
             <CustomIcon name="arrowUpward" />
           </CustomIconButton>

@@ -1,0 +1,53 @@
+---
+title: Túranaptár
+description: A főoldali Túranaptárunk használata – lapozás a hónapok között, a túrák a naptárban, és a közelgő túrák listája.
+sidebar:
+  order: 3
+usecases: [UC-CAL-01, UC-CAL-02]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+A főoldal **Túranaptárunk** blokkjában egy pillantással láthatod, melyik hónapban merre
+indulunk. A naptár mindig az **aktuális hónappal** nyílik meg, a mai napot kiemelve.
+
+## Lapozás a hónapok között
+
+<TestCoverage id="UC-CAL-01" />
+
+- A jobb felső sarokban lévő **‹ ›** nyilakkal az előző vagy a következő hónapra léphetsz.
+- A **Ma** gombbal bármikor visszaugorhatsz az aktuális hónapra.
+- A hónap nevére kattintva megnyílik a **hónapválasztó**: itt egy kattintással bármelyik
+  hónapra ugorhatsz, a lista tetején és alján lévő évszámokkal pedig évet is válthatsz.
+
+<Screenshot name="UC-CAL-01-picker" alt="A hónapválasztó a hónapok listájával és az évváltó gombokkal" />
+
+## Túrák a naptárban
+
+Minden túra egy **sávként** jelenik meg a naptárban, az első napjától az utolsóig. A színek
+jelentését a naptár alatti jelmagyarázat mutatja:
+
+- **Közelgő túra** – erre még jelentkezhetsz (ha nem járt le a határidő);
+- **Lezajlott túra** – már lement, halványabb színnel;
+- **Mai nap** – a mai dátum kiemelése.
+
+Kattints egy túra sávjára, és megnyílik a túra adatlapja, ahol jelentkezhetsz is (lásd:
+[Jelentkezés túrára](../jelentkezes/)).
+
+<Screenshot name="UC-CAL-01-month" alt="A túranaptár egy hónapja egy túra sávjával" />
+
+:::tip[Telefonon]
+Keskeny képernyőn a sávok helyén csak kis jelölések látszanak. Ilyenkor a naptár alatt
+listában is megtalálod a hónap túráit (*Januári túrák*, *Februári túrák* …) – a túra
+kártyájára koppintva nyílik meg az adatlapja.
+:::
+
+## Közelgő túrák
+
+<TestCoverage id="UC-CAL-02" />
+
+Nagyobb képernyőn a naptár mellett a **Közelgő túrák** lista mutatja a következő **három**
+túrát, a legkorábban indulóval kezdve. Minden kártyán látod a túra **időpontját**, **hosszát**
+napokban és **nehézségét**. A kártyára kattintva a túra adatlapjára jutsz.
+
+<Screenshot name="UC-CAL-02-upcoming" alt="A Közelgő túrák lista három túrakártyával" />

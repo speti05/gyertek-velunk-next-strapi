@@ -23,7 +23,9 @@ export function useCase(id: `UC-${string}`) {
  */
 export async function docScreenshot(target: Page | Locator, name: string) {
   const info = test.info();
-  const body = await target.screenshot({ animations: "disabled" });
+  // The reCAPTCHA badge floats over the bottom-left corner of every page, and with a site key
+  // that does not list localhost it shows Google's error - neither belongs on the docs
+  const body = await target.screenshot({ animations: "disabled", style: ".grecaptcha-badge { visibility: hidden !important; }" });
   await info.attach(name, { body, contentType: "image/png" });
   if (info.project.name !== DOCS_PROJECT) return;
   await mkdir(SCREENSHOT_DIR, { recursive: true });

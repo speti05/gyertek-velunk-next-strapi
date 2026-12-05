@@ -1,0 +1,31 @@
+---
+title: Tájékoztató oldalak
+description: Hol találod a Rólunk oldalt, az ÁSZF-et, az Adatvédelmi tájékoztatót, az Utazási szerződést és a Hibabejelentést.
+sidebar:
+  order: 2
+usecases: [UC-PAGE-01]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+<TestCoverage id="UC-PAGE-01" />
+
+A túráinkról és a működésünkről szóló tájékoztatókat a weboldal alján, a **láblécben**
+találod. Ezek az oldalak:
+
+| Oldal | Cím | Mit találsz rajta |
+| --- | --- | --- |
+| **Rólunk** | `/rolunk` | kik vagyunk, hogyan túrázunk – a főmenüből is elérhető |
+| **Általános Szerződési Feltételek** | `/aszf` | a jelentkezés, a fizetés és a lemondás feltételei |
+| **Adatvédelem** | `/adatvedelem` | milyen adataidat kezeljük, és mire |
+| **Utazási szerződés** | `/utazasi-szerzodes` | a túrára szóló szerződés szövege |
+| **Hibabejelentés** | `/hibabejelentes` | ha valami nem működik a weboldalon: hogyan jelezd nekünk e-mailben (egy képernyőkép vagy videó sokat segít) |
+
+<Screenshot name="UC-PAGE-01-about" alt="A Rólunk oldal" />
+
+A **jelentkezés** utolsó lépésében az ÁSZF-et, az Adatvédelmi tájékoztatót és az Utazási
+szerződést külön gombokkal is megnyithatod – ezek **új lapon** nyílnak, így a félig kitöltött
+jelentkezésed megmarad (lásd: [Jelentkezés túrára](../../turak/jelentkezes/#4-összegzés)).
+Az utazási szerződést a jelentkezés visszaigazoló e-mailjéhez is csatoljuk.
+
+<Screenshot name="UC-PAGE-01-terms" alt="Az Általános Szerződési Feltételek oldal" />

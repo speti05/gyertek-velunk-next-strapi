@@ -1,0 +1,41 @@
+---
+title: Leiratkozás a hírlevélről
+description: Hogyan iratkozhatsz le a Gyertek Velünk hírleveléről a levélben kapott linkkel vagy a profilodon.
+sidebar:
+  order: 2
+usecases: [UC-NEWS-04]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+Ha nem szeretnél több hírlevelet kapni, két módon iratkozhatsz le:
+
+- a **hírlevél alján lévő linkkel** – ehhez nem kell bejelentkezned (lent);
+- ha van fiókod, a **profilodon**, a *Feliratkozom a hírlevélre* jelölőnégyzettel – lásd:
+  [Profil](../../fiok/profil/#hírlevél-be--és-kikapcsolása).
+
+## Leiratkozás a hírlevélben kapott linkkel
+
+<TestCoverage id="UC-NEWS-04" />
+
+1. Nyisd meg bármelyik hírlevelünket, és görgess a levél aljára.
+2. A *Nem szeretnél több hírlevelet kapni?* kérdés mellett kattints a **Leiratkozás** linkre.
+
+   <Screenshot name="UC-NEWS-04-email" alt="A hírlevél alja a Leiratkozás linkkel" />
+
+3. Megnyílik egy oldal, amely visszaigazolja, hogy **sikeresen leiratkoztál**. Innen a
+   **Vissza a főoldalra** gombbal térhetsz vissza a weboldalra.
+
+   <Screenshot name="UC-NEWS-04-success" alt="A sikeres leiratkozást visszaigazoló oldal" />
+
+Leiratkozás után nem kapsz több hírlevelet. Ha meggondolnád magad, a főoldalon vagy a
+profilodon bármikor újra feliratkozhatsz.
+
+### Ha a link nem működik
+
+Minden hírlevélben a **saját, egyedi** leiratkozási link szerepel. Ha a link sérült (például
+nem teljesen másoltad ki), egy *Érvénytelen vagy lejárt link.* hibaüzenet jelenik meg, és a
+feliratkozásod megmarad. Ilyenkor kattints közvetlenül a levélben lévő linkre, vagy iratkozz
+le a profilodon.
+
+<Screenshot name="UC-NEWS-04-invalid" alt="Hibaüzenet érvénytelen leiratkozási link esetén" />

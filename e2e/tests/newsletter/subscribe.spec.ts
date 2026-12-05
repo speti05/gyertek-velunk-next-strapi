@@ -30,6 +30,8 @@ test.describe("Hírlevél feliratkozás", () => {
 
   test("Feliratkozás érvényes e-mail címmel", useCase("UC-NEWS-01"), async ({ page }) => {
     const block = newsletterBlock(page);
+    // The background global-setup.ts generated - the fixture's own file is not in the repo
+    await expect(block.section).toHaveAttribute("style", /e2e_seed_hirlevel_hatter/);
     await docScreenshot(block.section, "UC-NEWS-01-form");
 
     await subscribe(page, uniqueEmail());

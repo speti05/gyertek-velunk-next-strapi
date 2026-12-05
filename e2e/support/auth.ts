@@ -18,7 +18,8 @@ export function newUser(prefix = "fiok"): TestUser {
 
 /** The register page (app/[locale]/register/RegisterForm.tsx). */
 export function registerForm(page: Page) {
-  const card = page.locator(".auth-page__card");
+  // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
+  const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,
@@ -37,7 +38,8 @@ export function registerForm(page: Page) {
 
 /** The login page (app/[locale]/profile/AuthForm.tsx). */
 export function loginForm(page: Page) {
-  const card = page.locator(".auth-page__card");
+  // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
+  const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,
@@ -52,7 +54,8 @@ export function loginForm(page: Page) {
 
 /** The forgotten password page (app/[locale]/forgot-password/ForgotPasswordForm.tsx). */
 export function forgotPasswordForm(page: Page) {
-  const card = page.locator(".auth-page__card");
+  // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
+  const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,
@@ -64,7 +67,8 @@ export function forgotPasswordForm(page: Page) {
 
 /** The new password page the reset e-mail links to (app/[locale]/reset-password/ResetPasswordForm.tsx). */
 export function resetPasswordForm(page: Page) {
-  const card = page.locator(".auth-page__card");
+  // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
+  const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,

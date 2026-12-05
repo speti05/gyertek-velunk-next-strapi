@@ -1,6 +1,7 @@
 import { test as setup, type APIRequestContext } from "@playwright/test";
 import { CONSENT_STATE } from "../support/consent-state";
 import { acceptCookies } from "../support/site";
+import { OPEN_TOUR, TOUR_PATHS } from "../support/tours";
 
 /** A JWT that is not expired, so the route guard lets /profil render (Strapi then rejects it). */
 function unexpiredJwt() {
@@ -10,12 +11,12 @@ function unexpiredJwt() {
 }
 
 /**
- * Has the dev server compile the routes the auth tests go through - the login, register and
+ * Has the dev server compile the routes the tests go through - the login, register and
  * password reset pages, the e-mail confirmation page and the profile (plus the session-expired route it
- * falls back to with a token Strapi rejects). Compiled on first request, while the parallel
+ * falls back to with a token Strapi rejects), and the tour pages (global-setup.ts has created the tours by now). Compiled on first request, while the parallel
  * workers already run, they take long enough to fail the tests and can overload the dev server.
  */
-async function warmUpAuthRoutes(request: APIRequestContext) {
+async function warmUpRoutes(request: APIRequestContext) {
   const routes: [string, Record<string, string>?][] = [
     ["/bejelentkezes"],
     ["/regisztracio"],
@@ -23,6 +24,8 @@ async function warmUpAuthRoutes(request: APIRequestContext) {
     ["/elfelejtett-jelszo"],
     ["/reset-password?code=bemelegites"],
     ["/profil", { cookie: `jwt=${unexpiredJwt()}` }],
+    [TOUR_PATHS.list],
+    [TOUR_PATHS.tour(OPEN_TOUR.slug)],
   ];
   // One after the other: compiling several routes at once had the dev server write
   // .next-e2e/dev/prerender-manifest.json concurrently and leave it corrupt (every page 500)
@@ -48,5 +51,5 @@ setup("Sütik elfogadása", async ({ page }) => {
 
   await page.context().storageState({ path: CONSENT_STATE });
 
-  await warmUpAuthRoutes(page.request);
+  await warmUpRoutes(page.request);
 });

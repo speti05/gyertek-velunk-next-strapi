@@ -17,7 +17,11 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: REPO }],
       editLink: { baseUrl: `${REPO}/edit/main/docs-site/` },
       sidebar: [
+        { label: "A weboldal", autogenerate: { directory: "oldal" } },
         { label: "Fiók", autogenerate: { directory: "fiok" } },
+        { label: "Túrák", autogenerate: { directory: "turak" } },
+        { label: "Beszámolók", autogenerate: { directory: "beszamolok" } },
+        { label: "Blog", autogenerate: { directory: "blog" } },
         { label: "Hírlevél", autogenerate: { directory: "hirlevel" } },
         { label: "Kapcsolatfelvétel", autogenerate: { directory: "kapcsolat" } },
         { label: "Tesztlefedettség", link: "/lefedettseg/" },

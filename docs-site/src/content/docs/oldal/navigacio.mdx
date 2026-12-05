@@ -1,0 +1,63 @@
+---
+title: Főoldal és navigáció
+description: Hogyan találsz meg mindent a weboldalon – a főmenü asztali gépen és telefonon, a kiemelt beszámolók és túrák, és mi történik egy nem létező címnél.
+sidebar:
+  order: 1
+usecases: [UC-NAV-01, UC-NAV-02, UC-NAV-03]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+## A főmenü
+
+<TestCoverage id="UC-NAV-01" />
+
+A weboldal tetején, minden oldalon ott a **fejléc**: bal oldalon a logó (rákattintva a
+főoldalra jutsz), mellette a **főmenü**, jobb oldalon a **Bejelentkezés** – vagy ha be vagy
+jelentkezve, a **Profilod** – gomb.
+
+<Screenshot name="UC-NAV-01-menu" alt="A fejléc a logóval, a főmenüvel és a Bejelentkezés gombbal" />
+
+A menü főbb pontjai:
+
+- **Túráink** – a főoldal túralistájához görget (lásd: [Túrák böngészése](../../turak/turak-bongeszese/));
+- **Beszámolók** – a korábbi túráink beszámolói (lásd: [Beszámolók böngészése](../../beszamolok/beszamolok-bongeszese/));
+- **Rólunk** – bemutatkozunk;
+- **Blog** – tippek és írások (lásd: [Blog böngészése](../../blog/blog-bongeszese/)).
+
+Azt a menüpontot, amelyik oldalán éppen jársz, aláhúzás jelöli.
+
+### Telefonon
+
+Keskenyebb képernyőn a menüpontok egy **☰** (menü) gomb mögé kerülnek a fejléc jobb oldalán.
+Koppints rá, és lenyílik a menü a menüpontokkal, a bejelentkezéssel és a közösségi oldalaink
+linkjeivel. Ha kiválasztasz egy menüpontot, a menü magától bezáródik; a **✕** gombbal
+anélkül is bezárhatod.
+
+Görgetés közben a fejléc összecsukódik, az oldal jobb alsó sarkában pedig megjelenik egy
+**↑** gomb, amellyel egy kattintással visszajutsz az oldal tetejére.
+
+## Kiemelt beszámolók és túrák
+
+<TestCoverage id="UC-NAV-02" />
+
+Néhány oldalon a szervezők által **kiemelt** tartalmak is megjelennek egy rövid listában:
+
+- a **főoldalon** és egy beszámoló alatt a **Kiemelt beszámolók**,
+- a **Beszámolók** és a **Blog** oldalon, valamint egy túra adatlapja alatt a **Kiemelt túráink**.
+
+<Screenshot name="UC-NAV-02-featured-reports" alt="A Kiemelt beszámolók blokk a főoldalon" />
+
+A kártyára kattintva a beszámoló, illetve a túra oldalára jutsz.
+
+<Screenshot name="UC-NAV-02-featured-tours" alt="A Kiemelt túráink blokk a Beszámolók oldalon" />
+
+## Nem létező oldal
+
+<TestCoverage id="UC-NAV-03" />
+
+Ha egy elírt vagy elavult linkre kattintasz (például egy már törölt túra címére), az
+**Az oldal nem található** üzenet jelenik meg. A **Vissza a főoldalra** gombbal visszajutsz a
+főoldalra, ahonnan a menüből tovább kereshetsz.
+
+<Screenshot name="UC-NAV-03-not-found" alt="Az oldal nem található hibaoldal a Vissza a főoldalra gombbal" />

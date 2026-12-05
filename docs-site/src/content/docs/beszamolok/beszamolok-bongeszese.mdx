@@ -1,0 +1,63 @@
+---
+title: Beszámolók böngészése
+description: Hol olvashatod a túráinkról írt beszámolókat, hogyan kereshetsz köztük, hogyan lapozhatsz, és mit mutat egy beszámoló oldala.
+usecases: [UC-REPORT-01, UC-REPORT-02, UC-REPORT-03]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+A **Beszámolók** menüpont (`/beszamolok`) alatt olvashatod, hogyan teltek a korábbi túráink:
+merre jártunk, mit láttunk, kik voltunk ott. A beszámolók olvasásához nem kell bejelentkezned.
+
+## A beszámolók listája és egy beszámoló oldala
+
+<TestCoverage id="UC-REPORT-01" />
+
+A listában a legutóbb megjelent beszámolók állnak elöl, oldalanként legfeljebb **kilenc**. A
+kártyán látod a beszámoló **címét**, a túra **első napját** és a beszámoló rövid leírását.
+
+<Screenshot name="UC-REPORT-01-list" alt="A beszámolók listája kártyákkal" />
+
+Kattints egy kártyára, és megnyílik a beszámoló. A nagy kép fölött látod:
+
+- a beszámoló **címét**,
+- a **szerzőjét**,
+- és a túra **időpontját** – első és utolsó napját (egynapos túránál csak a napot).
+
+Ha a beszámoló fejezetekre tagolódik, a kép alján az **Útvonalunk** sáv sorolja fel a
+fejezeteket. Egy fejezet nevére kattintva az oldal egyenesen oda görget.
+
+<Screenshot name="UC-REPORT-01-page" alt="Egy beszámoló oldalának teteje: cím, szerző, időpont és az Útvonalunk tartalomjegyzék" />
+
+A beszámoló alatt a **Kiemelt beszámolók** között további olvasnivalót találsz.
+
+## Keresés a beszámolók között
+
+<TestCoverage id="UC-REPORT-02" />
+
+A lista fölötti keresőmezőbe írj be egy szót – a lista gépelés közben frissül. A keresés a
+beszámoló **címében és leírásában** is keres, és a kis- és nagybetű nem számít.
+
+<Screenshot name="UC-REPORT-02-found" alt="A keresés eredménye: egy beszámoló, amelynek a leírása tartalmazza a keresett szót" />
+
+A keresett szó a böngésző címsorába is bekerül, így frissítés után, vagy ha elküldöd a linket,
+ugyanazt a találati listát látod.
+
+Ha egy beszámoló sem felel meg a keresésnek, a **Nincs találat** üzenet jelenik meg. Töröld ki
+a keresőmező tartalmát, és újra az összes beszámoló látszik.
+
+<Screenshot name="UC-REPORT-02-no-match" alt="Nincs találat üzenet a beszámolók listájában" />
+
+## Lapozás
+
+<TestCoverage id="UC-REPORT-03" />
+
+Kilencnél több beszámolónál (vagy találatnál) a lista alatt megjelenik a **lapozó**: középen
+látod, hányadik oldalon jársz (*Oldal 1 / 2*), a nyilakkal pedig előre-hátra léphetsz. Az első
+oldalon a bal, az utolsón a jobb nyíl szürke.
+
+<Screenshot name="UC-REPORT-03-pager" alt="A beszámolók listájának lapozója" />
+
+- A lapozás a keresés eredményén belül történik.
+- Új keresésnél a lista az **első oldalról** indul újra.
+- Ha minden találat elfér egy oldalon, a lapozó nem jelenik meg.

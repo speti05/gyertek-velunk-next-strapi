@@ -1,0 +1,162 @@
+---
+title: Jelentkezés túrára
+description: Hogyan jelentkezhetsz egy túrára magadnak és a túratársaidnak, milyen adatokat kérünk, és mi történik a jelentkezés után.
+usecases: [UC-TOUR-04, UC-TOUR-05, UC-TOUR-06, UC-TOUR-07, UC-TOUR-08]
+sidebar:
+  order: 2
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+Túrára a túra **adatlapján**, a **Jelentkezés** gombbal jelentkezhetsz (az adatlapot a
+[Túrák böngészése](../turak-bongeszese/) oldal mutatja be). A jelentkezéshez három dolog kell:
+
+1. **Fiók és bejelentkezés** – lásd: [Regisztráció](../../fiok/regisztracio/) és
+   [Bejelentkezés](../../fiok/bejelentkezes/).
+2. **Kitöltött profil** – név, telefonszám és lakcím (ország, város, irányítószám, utca, házszám).
+   Ezek kerülnek a számlázási adatok közé.
+3. **Nyitott jelentkezés** – a jelentkezési határidő még nem járt le.
+
+Amíg valamelyik hiányzik, a **Jelentkezés** gomb szürke, és alatta egy üzenet mondja meg, mi a
+teendőd.
+
+:::note[Sütik]
+A jelentkezés elküldéséhez el kell fogadnod a sütiket – a spamszűrés (reCAPTCHA) enélkül nem
+működik.
+:::
+
+## Jelentkezés bejelentkezés nélkül
+
+<TestCoverage id="UC-TOUR-04" />
+
+Ha nem vagy bejelentkezve, a gomb nem kattintható, alatta pedig ez áll: *A jelentkezéshez kérjük,
+jelentkezz be.* A **jelentkezz be** linkre kattintva a bejelentkezési oldalra jutsz.
+
+<Screenshot name="UC-TOUR-04-login-required" alt="A Jelentkezés gomb szürke, alatta a bejelentkezésre kérő üzenet" />
+
+## Hiányos profil
+
+<TestCoverage id="UC-TOUR-05" />
+
+Ha be vagy jelentkezve, de a profilodban hiányzik a neved, a telefonszámod vagy a lakcímed
+valamelyik része, a gomb szintén nem kattintható. Az üzenetben lévő linkre kattintva a
+**profilodra** jutsz – töltsd ki az adataidat, mentsd el, majd térj vissza a túra oldalára.
+
+<Screenshot name="UC-TOUR-05-profile-incomplete" alt="Üzenet hiányos profil esetén, linkkel a profilhoz" />
+
+## A jelentkezés lépései
+
+<TestCoverage id="UC-TOUR-06" />
+
+Kattints a **Jelentkezés** gombra. Egy négylépéses ablak nyílik meg; a lépések között a
+**Következő** és a **Vissza** gombbal mozoghatsz. Továbblépni csak akkor tudsz, ha az adott
+lépés adatai rendben vannak.
+
+### 1. Számlázási adatok
+
+A nevedet, a telefonszámodat és a címedet a **profilodból** töltjük ki – itt nem módosíthatók.
+Ha valami nem stimmel, előbb javítsd a profilodban.
+
+Ha céges számlát kérsz, jelöld be a **Számlát kérek** négyzetet, és add meg a **cégnevet** és
+az **adószámot** (11 számjegy – a kötőjeleket a mező magától beteszi: *12345678-1-42*).
+
+<Screenshot name="UC-TOUR-06-billing" alt="A jelentkezés első lépése: a profilból kitöltött számlázási adatok" />
+
+### 2. Utazási adatok
+
+Ezekre az adatokra a szállás és az utazás szervezéséhez van szükségünk:
+
+- **Születési ország** (ha nincs a listában, válaszd az *Egyéb* lehetőséget, és írd be),
+  **születési hely** és **születési dátum** – legalább 18 évesnek kell lenned;
+- az **utazási okmány** típusa (*útlevél*, *személyi igazolvány* vagy *diákigazolvány*),
+  **száma**, **kiállítási** és **lejárati dátuma** – az okmánynak a túra kezdetekor is
+  érvényesnek kell lennie;
+- nem kötelező: **allergia vagy betegség**, amiről jó, ha tudunk, és a **Facebook-profilod**
+  linkje (ezzel tudunk meghívni a túra közös csoportjába).
+
+A dátumot beírhatod (év, hónap, nap sorrendben), vagy kiválaszthatod a naptárból.
+
+<Screenshot name="UC-TOUR-06-travel" alt="A jelentkezés második lépése: utazási adatok" />
+
+### 3. Túratársak
+
+Ha mást is szeretnél magaddal hozni, kattints a **Túratárs hozzáadása** gombra, és add meg
+az ő nevét, telefonszámát és utazási adatait is. Online legfeljebb **öt** túratársat adhatsz
+hozzá; ha többen jönnétek, előbb keress minket telefonon vagy személyesen. Egy túratársat az
+**Eltávolítás** gombbal vehetsz ki. Ha egyedül jössz, egyszerűen lépj tovább.
+
+<Screenshot name="UC-TOUR-06-companions" alt="A jelentkezés harmadik lépése: egy túratárs adatai" />
+
+### 4. Összegzés
+
+Az utolsó lépésben ellenőrizheted az utazók számát és nevét, a túra időpontját és a
+**fizetendő végösszeget** (a részvételi díj szorozva az utazók számával). Ide írhatsz
+**megjegyzést** is a szervezőknek.
+
+Innen – új lapon, hogy a jelentkezésed ne vesszen el – megnyithatod az **ÁSZF**-et, az
+**Adatvédelmi tájékoztatót** és az **Utazási szerződést**.
+A **Küldés** gomb csak akkor aktív, ha bejelölöd, hogy ezek tartalmát megismerted.
+
+<Screenshot name="UC-TOUR-06-summary" alt="Az összegzés: két utazó, a végösszeg és az elfogadó jelölőnégyzet" />
+
+### A jelentkezés után
+
+A **Küldés** után egy ablak jelzi, hogy a jelentkezésed megérkezett.
+
+<Screenshot name="UC-TOUR-06-success" alt="Sikeres jelentkezés ablak" />
+
+Néhány percen belül **visszaigazoló e-mailt** kapsz *Sikeres túrajelentkezés – …* tárggyal.
+Benne találod a kiválasztott túrát, a fizetendő összeget és az átutaláshoz szükséges adatokat,
+mellékletként pedig az utazási szerződést.
+
+<Screenshot name="UC-TOUR-06-email" alt="A túrajelentkezés visszaigazoló e-mailje" />
+
+Ugyanarra a túrára **csak egyszer** jelentkezhetsz: ha visszatérsz az adatlapra, a gomb szürke,
+és a *Már jelentkeztél erre a túrára.* üzenet látszik.
+
+<Screenshot name="UC-TOUR-06-already-signed-up" alt="Üzenet, hogy már jelentkeztél a túrára" />
+
+A jelentkezéseidet a **profilodon**, a *Túráid* részben követheted. Amíg a befizetésed nem
+érkezett meg, a túra mellett a *Befizetés folyamatban* címke áll; a **Jelentkezés részleteinek
+megtekintése** gombbal a megadott adataidat is visszanézheted.
+
+<Screenshot name="UC-TOUR-06-profile" alt="A jelentkezett túra a profilon, Befizetés folyamatban címkével" />
+
+## Hibás adatok és a jelentkezés megszakítása
+
+<TestCoverage id="UC-TOUR-07" />
+
+Ha egy lépésben hiányzik vagy hibás egy adat, a **Következő** gomb nem lép tovább, és a mező
+alatt piros üzenet mondja meg, mit kell javítani. Például:
+
+- számlakérésnél üres cégnév vagy nem 11 számjegyű adószám;
+
+  <Screenshot name="UC-TOUR-07-invoice" alt="Hibaüzenetek a cégnév és az adószám mezőnél" />
+
+- üresen hagyott kötelező mező (*Kötelező mező*);
+
+  <Screenshot name="UC-TOUR-07-required" alt="Kötelező mező üzenetek az utazási adatoknál" />
+
+- olyan okmány, amely a túra kezdete előtt lejár.
+
+  <Screenshot name="UC-TOUR-07-expiry" alt="Hibaüzenet, mert az okmány a túra kezdete előtt lejár" />
+
+### Megszakítás
+
+Az első lépésben a **Bezárás** gombbal léphetsz ki. Mivel a beírt adatok ilyenkor elvesznek,
+előbb megerősítést kérünk: a **Mégse** gombbal visszatérsz a jelentkezéshez, a **Megszakít**
+gombbal kilépsz. Megszakítás után nem jön létre jelentkezés – később bármikor újrakezdheted,
+üres űrlappal.
+
+<Screenshot name="UC-TOUR-07-abort" alt="A megszakítás megerősítése" />
+
+## Lejárt jelentkezési határidő
+
+<TestCoverage id="UC-TOUR-08" />
+
+A jelentkezési határidő után a túrára már nem lehet online jelentkezni: a gomb szürke, alatta
+pedig ez áll: *Erre a túrára már nem lehet jelentkezni, a jelentkezési határidő lejárt.* Ha
+mégis szeretnél jönni, keresd a szervezőket a [Kapcsolatfelvétel](../../kapcsolat/kapcsolatfelvetel/)
+űrlapon.
+
+<Screenshot name="UC-TOUR-08-deadline-passed" alt="Üzenet lejárt jelentkezési határidő esetén" />

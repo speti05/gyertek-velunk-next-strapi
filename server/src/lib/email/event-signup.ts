@@ -1,5 +1,6 @@
 import { EMAIL_HEADER_ATTACHMENT } from "./header-attachment";
 import { getTransporter } from "./mailer";
+import { sendMailWithRetry } from "./send-with-retry";
 import { emailWrapper } from "./templates/layout";
 import { userEmailContent, adminEmailContent } from "./templates/event-signup";
 import { getSiteSettings } from "./get-site-settings";
@@ -75,7 +76,7 @@ export const sendSignupEmails = async (
     return null;
   });
 
-  await transporter.sendMail({
+  await sendMailWithRetry(transporter, {
     from: `"${organizationName}" <${process.env.SMTP_USER}>`,
     to: userEmail,
     subject: texts.EVENT_SIGNUP_USER_MAIL_SUBJECT(eventName),
@@ -89,9 +90,9 @@ export const sendSignupEmails = async (
     attachments: travelContractAttachment
       ? [EMAIL_HEADER_ATTACHMENT, travelContractAttachment]
       : [EMAIL_HEADER_ATTACHMENT],
-  });
+  }, "event-signup-user");
 
-  await transporter.sendMail({
+  await sendMailWithRetry(transporter, {
     from: `"${texts.EVENT_SIGNUP_FROM_NAME(organizationName)}" <${process.env.SMTP_USER}>`,
     to: process.env.ADMIN_EMAIL,
     subject: texts.EVENT_SIGNUP_ADMIN_MAIL_SUBJECT(eventName),
@@ -110,7 +111,7 @@ export const sendSignupEmails = async (
       organizationName
     ),
     attachments: [EMAIL_HEADER_ATTACHMENT],
-  });
+  }, "event-signup-admin");
 
   console.info(`Event signup emails sent for ${userEmail}, event: ${eventName}`);
 };

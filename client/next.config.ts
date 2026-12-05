@@ -9,6 +9,9 @@ const strapiOrigin = new URL(STRAPI_URL);
 const nextConfig = {
   // The e2e run starts a second client next to `yarn dev` and gives it its own build dir
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // The e2e client hides the dev tools badge - it would end up on the docs screenshots.
+  // Compile and runtime errors still show.
+  ...(process.env.NEXT_HIDE_DEV_INDICATORS === "true" && { devIndicators: false }),
   output: isDev ? undefined : "standalone",
   async headers() {
     return [

@@ -46,6 +46,8 @@ export const CONTENT_LIST_EMPTY_DESCRIPTION =
 // Pagination
 export const PAGINATION_PAGE_LABEL = "Page";
 export const PAGINATION_NAV_ARIA = "Pagination";
+export const PAGINATION_PREVIOUS_ARIA = "Previous page";
+export const PAGINATION_NEXT_ARIA = "Next page";
 
 // Empty reason overlay (SearchableCardList)
 export const EMPTY_REASON_DEFAULT_TITLE = "This list has no entries yet";

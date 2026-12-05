@@ -17,6 +17,9 @@ const baseURL = CLIENT_URL;
  */
 export default defineConfig({
   testDir: "./tests",
+  // Creates the tours the tour tests work with, once the web servers are up - on every
+  // start, UI mode included (see the file)
+  globalSetup: "./global-setup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
   // Locally the client runs `yarn dev`, which compiles a page on its first request - often
@@ -58,7 +61,12 @@ export default defineConfig({
     // (setup/cookie-consent.setup.ts) - it also warms up the client before the tests run.
     // Listed last: UI mode preselects the first project, which should be a real one -
     // the dependencies above make it run first all the same.
-    { name: "setup", testDir: "./setup", testMatch: /.*\.setup\.ts/, use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "setup",
+      testDir: "./setup",
+      testMatch: /cookie-consent\.setup\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
   webServer: [
     {
@@ -99,6 +107,8 @@ export default defineConfig({
       env: {
         // Its own build dir, so it does not clash with the `yarn dev` cache in .next/
         NEXT_DIST_DIR: ".next-e2e",
+        // No dev tools badge on the screenshots of the docs (next.config.ts)
+        NEXT_HIDE_DEV_INDICATORS: "true",
         STRAPI_API_URL: strapiURL,
         NEXT_PUBLIC_STRAPI_URL: strapiURL,
         NEXT_PUBLIC_SITE_URL: baseURL,

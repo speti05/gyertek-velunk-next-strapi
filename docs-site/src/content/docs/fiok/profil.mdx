@@ -1,0 +1,88 @@
+---
+title: Profil
+description: Az adataid kitöltése és módosítása, a hírlevél be- és kikapcsolása, és a túrajelentkezéseid követése a profilodon.
+sidebar:
+  order: 4
+usecases: [UC-PROFILE-01, UC-PROFILE-02, UC-PROFILE-03, UC-PROFILE-04]
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+A **profilodat** bejelentkezés után éred el (a fejlécben a **Profilod** gombbal, vagy a
+`/profil` címen). Itt adod meg a túrajelentkezéshez szükséges adataidat, itt kapcsolhatod be
+vagy ki a hírlevelet, és itt látod, melyik túrára jelentkeztél.
+
+## Az adatok kitöltése és módosítása
+
+<TestCoverage id="UC-PROFILE-01" />
+
+Egy új fiókban csak az e-mail címed szerepel. Amíg a neved, a telefonszámod és a lakcímed
+hiányzik, sárga figyelmeztetés jelzi, hogy ezek nélkül **nem tudsz túrára jelentkezni**.
+
+<Screenshot name="UC-PROFILE-01-empty" alt="Egy új fiók üres profilja a hiányzó adatokra figyelmeztető üzenettel" />
+
+1. Töltsd ki az **Alapadatok** részt: vezetéknév, keresztnév, telefonszám.
+2. Töltsd ki a **Cím** részt: ország (alapértelmezés szerint Magyarország), város,
+   irányítószám, utca, házszám.
+3. Kattints a **Mentés** gombra. Zöld üzenet jelzi, hogy az adataid elmentődtek.
+
+<Screenshot name="UC-PROFILE-01-saved" alt="A kitöltött profil a sikeres mentés üzenetével" />
+
+A **Mentés** gomb csak akkor kattintható, ha valamit módosítottál.
+
+:::caution[Az alapadatok mentés után nem módosíthatók]
+Az első mentés után a **neved** és a **telefonszámod** zárolódik – ezek kerülnek a
+túrajelentkezéseidre és a számláidra. Ha meg kell változtatni őket, jelezd nekünk e-mailben
+vagy telefonon. A **lakcímedet** bármikor módosíthatod: írd át, és mentsd el újra.
+:::
+
+<Screenshot name="UC-PROFILE-01-locked" alt="A zárolt alapadatok és a továbbra is szerkeszthető cím" />
+
+## Hiányzó vagy hibás adatok
+
+<TestCoverage id="UC-PROFILE-02" />
+
+Ha egy kötelező mező üres, vagy a telefonszám nem megfelelő, a mentés nem történik meg, és a
+mező alatt piros üzenet mondja meg, mit kell javítani.
+
+A **telefonszámot** szóközök és kötőjelek nélkül add meg, `+36` vagy `06` előtaggal, például
+`+36301234567` vagy `06301234567`.
+
+<Screenshot name="UC-PROFILE-02-errors" alt="Hibaüzenetek a hiányzó adatoknál és a hibás telefonszámnál" />
+
+## Hírlevél be- és kikapcsolása
+
+<TestCoverage id="UC-PROFILE-03" />
+
+Regisztrációkor **automatikusan feliratkozol** a hírlevelünkre – a profilod **Hírlevél**
+dobozában ezért a *Feliratkozom a hírlevélre* jelölőnégyzet be van pipálva.
+
+<Screenshot name="UC-PROFILE-03-subscribed" alt="A Hírlevél doboz bepipált jelölőnégyzettel" />
+
+Ha nem kérsz több hírlevelet, vedd ki a pipát – a változás azonnal mentődik, külön gombra
+nincs szükség. Ugyanígy iratkozhatsz fel újra.
+
+<Screenshot name="UC-PROFILE-03-unsubscribed" alt="A sikeres leiratkozás üzenete a Hírlevél dobozban" />
+
+Bejelentkezés nélkül a hírlevél alján lévő linkkel is leiratkozhatsz – lásd:
+[Leiratkozás a hírlevélről](../../hirlevel/leiratkozas/).
+
+## A túrajelentkezéseid
+
+<TestCoverage id="UC-PROFILE-04" />
+
+A **Túráid** részben minden túra ott van, amelyre jelentkeztél (a bal oldali dobozban a
+jelentkezéseid száma is látszik). Minden túránál látod:
+
+- a túra **nevét** – rákattintva a túra oldalára jutsz,
+- az **indulás napját** és a **részvételi díjat**,
+- a befizetés **állapotát**: *Befizetés folyamatban*, *Előleg befizetve*, *Befizetve* vagy
+  *Lemondva*. Az állapotot a szervezők állítják be, amikor a befizetésed megérkezett.
+
+<Screenshot name="UC-PROFILE-04-tours" alt="A Túráid rész egy jelentkezéssel és a Befizetés folyamatban címkével" />
+
+A **Jelentkezés részleteinek megtekintése** sávra kattintva visszanézheted, mit adtál meg a
+jelentkezéskor: a számlázási és utazási adataidat, a túratársaid adatait, a megjegyzésedet
+és a **fizetendő végösszeget** (a részvételi díj szorozva az utazók számával).
+
+<Screenshot name="UC-PROFILE-04-details" alt="Egy jelentkezés lenyitott részletei a túratárssal és a végösszeggel" />

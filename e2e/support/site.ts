@@ -36,6 +36,15 @@ export async function openPage(page: Page, url: string) {
   await waitForRecaptcha(page);
 }
 
+/**
+ * Reloads the page and waits for hydration, like openPage() - a click that lands before it
+ * is lost, as React has not attached its handlers yet.
+ */
+export async function reloadPage(page: Page) {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await waitForRecaptcha(page);
+}
+
 /** A unique, undeliverable address so reruns never hit the unique-email constraint. */
 export function uniqueEmail(prefix = "e2e") {
   return `${prefix}+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;

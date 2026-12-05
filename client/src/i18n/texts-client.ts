@@ -43,6 +43,8 @@ export const CONTENT_LIST_EMPTY_DESCRIPTION =
 // Pagination
 export const PAGINATION_PAGE_LABEL = "Oldal";
 export const PAGINATION_NAV_ARIA = "Lapozás";
+export const PAGINATION_PREVIOUS_ARIA = "Előző oldal";
+export const PAGINATION_NEXT_ARIA = "Következő oldal";
 
 // Empty reason overlay (SearchableCardList)
 export const EMPTY_REASON_DEFAULT_TITLE = "Ez a lista jelenleg még nem tartalmaz elemeket";

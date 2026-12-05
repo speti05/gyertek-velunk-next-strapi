@@ -1,4 +1,5 @@
 import { getTransporter } from "./mailer";
+import { sendMailWithRetry } from "./send-with-retry";
 import { newsletterEmailWrapper } from "./templates/newsletter";
 import { buildUnsubscribeUrl } from "../../api/newsletter/services/unsubscribe-token";
 import { getSiteSettings } from "./get-site-settings";
@@ -22,13 +23,17 @@ export const sendNewsletterBroadcast = async (
 
   for (const recipient of recipients) {
     try {
-      await transporter.sendMail({
-        from: `"${organizationName}" <${process.env.SMTP_USER}>`,
-        to: recipient,
-        subject,
-        html: newsletterEmailWrapper(texts, subject, bodyHtml, buildUnsubscribeUrl(recipient), organizationName),
-        attachments,
-      });
+      await sendMailWithRetry(
+        transporter,
+        {
+          from: `"${organizationName}" <${process.env.SMTP_USER}>`,
+          to: recipient,
+          subject,
+          html: newsletterEmailWrapper(texts, subject, bodyHtml, buildUnsubscribeUrl(recipient), organizationName),
+          attachments,
+        },
+        "newsletter"
+      );
       sentCount++;
       console.info(`Newsletter "${subject}" sent to ${recipient}`);
     } catch (err) {

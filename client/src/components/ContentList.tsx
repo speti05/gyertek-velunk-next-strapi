@@ -67,7 +67,8 @@ export async function ContentList({
   const navigationId = removeAccents(headline);
 
   return (
-    <section className="content-items content-items container">
+    // data-collection tells the lists apart for the e2e tests (e2e/support/tours.ts)
+    <section className="content-items content-items container" data-collection={contentCollectionType}>
       <ContentListHeadline
         headline={headline}
         alignment={headlineAlignment}

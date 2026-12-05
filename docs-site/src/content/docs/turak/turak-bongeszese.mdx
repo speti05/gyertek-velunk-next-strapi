@@ -1,0 +1,85 @@
+---
+title: Túrák böngészése
+description: Hol találod a meghirdetett túrákat, hogyan kereshetsz köztük, hogyan lapozhatsz a listában, és mit mutat egy túra adatlapja.
+usecases: [UC-TOUR-01, UC-TOUR-02, UC-TOUR-03]
+sidebar:
+  order: 1
+---
+import TestCoverage from "../../../components/TestCoverage.astro";
+import Screenshot from "../../../components/Screenshot.astro";
+
+A meghirdetett túrákat a főoldal **Túráink** blokkjában találod. A `/turaink` cím is ide vezet:
+a böngésző a főoldalra visz, ahol a túralista az első tartalmi blokk.
+
+A túrák böngészéséhez nem kell bejelentkezned – fiók csak a jelentkezéshez kell
+(lásd: [Jelentkezés túrára](../jelentkezes/)).
+
+:::note[Értesítés a lista felett]
+Ha a szervezők épp nem hirdetnek túrát, a lista fölött egy értesítés jelenhet meg (például
+*Egyelőre nincsenek meghirdetett túráink*). A jobb felső sarokban lévő **×** gombbal bezárhatod,
+ekkor előtűnik alatta a lista és a keresőmező.
+:::
+
+## A túrák listája és egy túra adatlapja
+
+<TestCoverage id="UC-TOUR-01" />
+
+A listában a legutóbb meghirdetett túrák állnak elöl, oldalanként legfeljebb **kilenc**.
+Minden kártyán látod:
+
+- a túra **nevét**,
+- a **nehézségét** egy tízes skálán (*Nehézség: 3/10* – a kitöltött túrázó ikonok is ezt mutatják),
+- a **részvételi díjat** egy főre (*45.000 Ft / Fő*),
+- az **indulás napját**,
+- és a leírás elejét.
+
+<Screenshot name="UC-TOUR-01-list" alt="A Túráink lista a főoldalon, túrakártyákkal" />
+
+Kattints egy kártyára, és megnyílik a túra **adatlapja**. Itt olvashatod a teljes leírást, és
+itt találod a fontos dátumokat:
+
+| Adat | Jelentése |
+| --- | --- |
+| **Kezdés dátuma** | a túra első napja |
+| **Befejezés dátuma** | a túra utolsó napja |
+| **Jelentkezési határidő** | eddig a napig lehet jelentkezni |
+| **Részvételi díj (/fő)** | a részvételi díj egy főre |
+
+<Screenshot name="UC-TOUR-01-tour" alt="Egy túra adatlapja a dátumokkal, az árral és a Jelentkezés gombbal" />
+
+Az adatlap alján a **Kiemelt túrák** között további ajánlatokat is találsz.
+
+## Keresés a túrák között
+
+<TestCoverage id="UC-TOUR-02" />
+
+A lista fölötti keresőmezőbe írj be egy szót – a lista gépelés közben frissül. A keresés a túra
+**nevében és leírásában** is keres, és nem számít a kis- és nagybetű: a *bakonyban* szóra
+megtalálja a *… a Bakonyban* nevű túrát.
+
+<Screenshot name="UC-TOUR-02-found" alt="A keresés eredménye: egy túra, amelynek a leírása tartalmazza a keresett szót" />
+
+A keresett szó a böngésző címsorába is bekerül, így ha frissíted az oldalt, vagy elküldöd
+valakinek a linket, ugyanazt a találati listát látja.
+
+Ha nincs a keresésnek megfelelő túra, a lista helyén a **Nincs találat** üzenet jelenik meg.
+Próbálj rövidebb vagy más szót, vagy töröld ki a keresőmező tartalmát – ekkor újra az összes
+túra látszik.
+
+<Screenshot name="UC-TOUR-02-no-match" alt="Nincs találat üzenet a túralistában" />
+
+## Lapozás a túralistában
+
+<TestCoverage id="UC-TOUR-03" />
+
+Ha kilencnél több túra van a listában (vagy a keresés eredményében), a lista alatt megjelenik
+a **lapozó**. Középen látod, hányadik oldalon jársz (*Oldal 1 / 2*), a nyilakkal pedig az
+előző és a következő oldalra léphetsz. Az első oldalon a bal, az utolsón a jobb nyíl szürke –
+abba az irányba nincs több oldal.
+
+<Screenshot name="UC-TOUR-03-pager" alt="A túralista lapozója: Oldal 1 / 2 a két nyíl között" />
+
+- A lapozás a keresés eredményén belül történik: előbb keress, aztán lapozz.
+- Ha új keresést indítasz, a lista az **első oldalról** indul újra.
+- Ha minden találat elfér egy oldalon, a lapozó nem jelenik meg.
+- Az oldal száma is bekerül a címsorba, így a linkkel ugyanarra az oldalra juthatsz vissza.
