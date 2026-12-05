@@ -135,6 +135,21 @@
       "skipFiles": ["<node_internals>/**"]
     },
     {
+      // As in CI (.github/workflows/docs.yml): production client build (`next build` +
+      // `next start`), 2 workers, 1 retry, 30 s timeout - see e2e/playwright.config.ts
+      "name": "E2E: All tests (as in CI)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["run", "test"],
+      "cwd": "${workspaceFolder}/e2e",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "CI": "true"
+      }
+    },
+    {
       "name": "E2E: Current file (headed)",
       "type": "node",
       "request": "launch",

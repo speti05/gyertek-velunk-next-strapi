@@ -109,6 +109,9 @@ export default defineConfig({
         NEXT_DIST_DIR: ".next-e2e",
         // No dev tools badge on the screenshots of the docs (next.config.ts)
         NEXT_HIDE_DEV_INDICATORS: "true",
+        // Strapi is on localhost here: let the image optimizer of the production build (CI)
+        // fetch from it (next.config.ts)
+        NEXT_IMAGES_ALLOW_LOCAL_IP: "true",
         STRAPI_API_URL: strapiURL,
         NEXT_PUBLIC_STRAPI_URL: strapiURL,
         NEXT_PUBLIC_SITE_URL: baseURL,

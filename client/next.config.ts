@@ -28,6 +28,10 @@ const nextConfig = {
   },
   images: {
     unoptimized: isDev,
+    // The e2e client (CI serves a production build) loads its images from the test Strapi on
+    // localhost, which the optimizer refuses by default (SSRF guard) - e2e/playwright.config.ts
+    // turns it off there only. Production reaches Strapi through its public host.
+    ...(process.env.NEXT_IMAGES_ALLOW_LOCAL_IP === "true" && { dangerouslyAllowLocalIP: true }),
     remotePatterns: [
       {
         protocol: strapiOrigin.protocol.replace(":", "") as "http" | "https",
