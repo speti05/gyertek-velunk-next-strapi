@@ -94,6 +94,8 @@ export const MANDATORY_CHECKBOX_TOOLTIP = "Must be ticked";
 
 export const CARD_PERSON = "person";
 export const CURRENCY = "HUF";
+export const EURO_PRICE_NOTE =
+  "The euro amount is approximate and for information only. Payment is in Hungarian forints (HUF).";
 export const DIFFICULTY_LABEL = "Difficulty";
 
 export const FORM_LABELS = {
@@ -145,6 +147,8 @@ export const MESSAGES = {
   passwordNeedsSpecial: "The password must contain at least one special character.",
   registrationEmailSent:
     "Registration successful! Please confirm your email address by clicking the link in the email we sent you.",
+  registrationEmailNotSent:
+    "Your account was created, but we could not send the confirmation email.",
   emailNotConfirmed:
     "This email address is already registered but not yet confirmed. Please confirm your email address by clicking the link in the email we sent you.",
   confirmationEmailResent:
@@ -491,7 +495,7 @@ export const COOKIE_EXPIRY_2_YEARS = "2 years";
 
 // Strapi page slugs - see the note in texts-client.ts. Each of these needs an English
 // translation of the page in Strapi, saved under exactly this slug.
-export const TERMS_LINK = "/terms";
+export const TERMS_LINK = "/terms-and-conditions";
 export const PRIVACY_LINK = "/privacy-policy";
 export const TRAVEL_CONTRACT_LINK = "/travel-contract";
 

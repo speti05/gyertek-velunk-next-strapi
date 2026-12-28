@@ -67,7 +67,8 @@ function RegisterFormInner() {
   const { openPreferences } = useCookieConsent();
   const [, startTransition] = useTransition();
 
-  // Shown when the email is already registered but the account is still unconfirmed.
+  // Shown when the account exists but is still unconfirmed: the email was registered earlier,
+  // or the account was created just now but its confirmation email could not be sent.
   const showResendLink = !!formState?.unconfirmedEmail && !resendState?.successMessage;
 
   async function handleResendConfirmation(e: React.MouseEvent<HTMLAnchorElement>) {

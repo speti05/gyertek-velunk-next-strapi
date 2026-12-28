@@ -8,6 +8,7 @@ import { NewsletterPanel } from "./NewsletterPanel";
 import { SignupDetailsToggle } from "./SignupDetailsToggle";
 import { AuthStateSync } from "./AuthStateSync";
 import { formatDate } from "@/utils/format-date";
+import { formatFullName, nameFieldOrder } from "@/utils/format-name";
 import { Price } from "@/components/Price";
 import CustomLink from "@/components/custom-ui-components/custom-link/custom-link";
 import CustomChip from "@/components/custom-ui-components/custom-chip/custom-chip";
@@ -61,12 +62,13 @@ export default async function ProfilePage() {
   const firstName = userProfile?.firstName ?? null;
   const lastName = userProfile?.lastName ?? null;
 
-  // Hungarian name order - the same one the sign-up details use. Until the profile is
-  // filled in there is no name to show, so the local part of the email stands in.
-  const displayName = [lastName, firstName].filter(Boolean).join(" ") || usernameFromEmail;
+  // Until the profile is filled in there is no name to show, so the local part of the
+  // email stands in.
+  const name = { firstName, lastName };
+  const displayName = formatFullName(name, locale) || usernameFromEmail;
   const initials =
-    [lastName, firstName]
-      .map((part) => part?.charAt(0) ?? "")
+    nameFieldOrder(locale)
+      .map((field) => name[field]?.charAt(0) ?? "")
       .join("")
       .toUpperCase() || usernameFromEmail.charAt(0).toUpperCase();
 
@@ -135,7 +137,7 @@ export default async function ProfilePage() {
                             <div className="profile-tour__headings">
                               <h3 className="profile-tour__title">
                                 <CustomLink
-                                  href={toPublicPath(`${Route.Tours}/${signup.event.slug}`, locale)}
+                                  href={toPublicPath(`${Route.Tours}/${signup.event.slug}`, signup.event.locale)}
                                   className="profile-tour__link"
                                   color="primary"
                                   underline="hover"

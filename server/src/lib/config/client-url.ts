@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/get-strapi-texts";
+
 /**
  * Public URL of the Next.js frontend (e.g. https://gyertekvelunk.eu).
  *
@@ -10,6 +12,14 @@
  */
 export function getClientUrl(): string {
   return process.env.CLIENT_URL;
+}
+
+/**
+ * A page of the site in the given language: Hungarian URLs carry no prefix, the others do
+ * (`/en/confirm-email`). For the untranslated routes only - see docs/LOCALIZATION.md.
+ */
+export function getLocalizedClientUrl(path: string, locale: Locale): string {
+  return `${getClientUrl()}${locale === DEFAULT_LOCALE ? "" : `/${locale}`}${path}`;
 }
 
 /**

@@ -30,12 +30,17 @@ export const SYSTEM_EMAIL_SUBJECT = {
 };
 
 // E-mail layout
+/** The lang attribute of the e-mail - mail clients offer to translate based on it. */
+export const EMAIL_HTML_LANG = "hu";
 export const EMAIL_HEADER_LOGO_ALT = SITE_NAME;
 export const EMAIL_FOOTER_RIGHTS = "Minden jog fenntartva.";
 export const EMAIL_GREETING = (name: string) => `Kedves ${name},`;
 export const EMAIL_SIGNATURE_CLOSING = "Üdvözlettel,";
 export const EMAIL_SIGNATURE_TEAM = (organizationName: string) => `A ${organizationName} csapata`;
 export const EMAIL_FALLBACK_LINK_LABEL = "Ha a gomb nem működik, másold be ezt a linket:";
+
+/** Only Hungarian puts the family name first - every other language has to override this. */
+export const FULL_NAME = (lastName: string, firstName: string) => `${lastName} ${firstName}`;
 
 // Shared field labels
 export const LABEL_NAME = "Név";
@@ -106,7 +111,10 @@ export const EVENT_SIGNUP_CONTRACT_NAME_ACCUSATIVE = "utazási szerződést";
 export const EVENT_SIGNUP_USER_SEE_YOU = "Hamarosan találkozunk! ⛰️";
 
 // Event signup — bank transfer details
-export const CURRENCY_FALLBACK = "Pénzegység";
+export const CURRENCY = "Ft";
+export const THOUSANDS_SEPARATOR = ".";
+export const TRANSFER_EURO_NOTE =
+  "Az euróösszeg közelítő, tájékoztató jellegű. A fizetés forintban történik.";
 export const TRANSFER_SECTION_TITLE = "Utalási adatok";
 export const TRANSFER_AMOUNT_LABEL = "Fizetendő összeg:";
 export const TRANSFER_BENEFICIARY_LABEL = "Kedvezményezett:";
@@ -145,6 +153,12 @@ export const LABEL_BIRTH_COUNTRY = "Születési ország";
 export const LABEL_BIRTH_PLACE = "Születési hely";
 export const LABEL_BIRTH_DATE = "Születési dátum";
 export const LABEL_DOCUMENT_TYPE = "Okmány típusa";
+/** By the stored code, see client/src/utils/document-types.ts */
+export const DOCUMENT_TYPE_NAMES = {
+  passport: "Útlevél",
+  id_card: "Személyi igazolvány",
+  student_card: "Diákigazolvány",
+};
 export const LABEL_DOCUMENT_NUMBER = "Okmány száma";
 export const LABEL_DOCUMENT_ISSUE_DATE = "Kiállítás dátuma";
 export const LABEL_DOCUMENT_EXPIRY_DATE = "Lejárat dátuma";
@@ -216,11 +230,15 @@ export const RESET_PASSWORD_BUTTON_LABEL = "Jelszó visszaállítása";
 export const RESET_PASSWORD_DISCLAIMER =
   "Ha nem te kérted a jelszó visszaállítását, kérjük jelezd felénk mielőbb!";
 
+/** Shown under the title of the bilingual system e-mails, where the Hungarian half comes first. */
+export const SYSTEM_EMAIL_ENGLISH_BELOW_NOTE =
+  "For the English version, please scroll down to the end of this email.";
+
 /**
  * Subject lines to paste into the Strapi admin alongside the generated HTML. The subject
  * field is a separate input there, so it has to carry both languages too.
  */
 export const SYSTEM_EMAIL_SUBJECT_BILINGUAL = {
-  emailConfirmation: "Email cím megerősítése / Confirm your e-mail address",
-  forgotPassword: "Elfelejtett jelszó / Password reset",
+  emailConfirmation: "Email cím megerősítése / Email address confirmation",
+  forgotPassword: "Elfelejtett jelszó / Forgotten password",
 };

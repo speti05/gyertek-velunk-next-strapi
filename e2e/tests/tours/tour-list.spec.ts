@@ -23,7 +23,7 @@ import {
 // The tours are created by global-setup.ts - see support/tours.ts
 
 /** A price the way the site prints it: "45.000 Ft" (Price.tsx, with a non-breaking space). */
-const price = (amount: string) => `${formatPrice(amount)} ${hu.CURRENCY}`;
+const price = (amount: string) => `${formatPrice(amount, "hu")} ${hu.CURRENCY}`;
 
 test.describe("Túrák böngészése", () => {
   test.beforeEach(async ({ page }) => {

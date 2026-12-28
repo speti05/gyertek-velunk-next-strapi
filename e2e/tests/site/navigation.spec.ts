@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MAIN_REPORT, REPORT_PATHS } from "../../support/articles";
+import { getTexts } from "@client/i18n/texts";
+import { BLOG_PATHS, MAIN_BLOG_POST, MAIN_REPORT, PAGED_BLOG_POSTS, REPORT_PATHS } from "../../support/articles";
 import { docScreenshot, useCase } from "../../support/docs";
 import { hu, openPage } from "../../support/site";
 import { OPEN_TOUR, TOUR_PATHS } from "../../support/tours";
@@ -107,5 +108,78 @@ test.describe("Főoldal és navigáció", () => {
     // The way out leads home
     await page.locator(".error-page").getByRole("link", { name: hu.GO_HOME_LABEL, exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("Nyelvváltás", useCase("UC-NAV-04"), async ({ page, isMobile }) => {
+    test.slow();
+    const en = getTexts("en");
+
+    /** Picks a language in the header: a dropdown on a wide screen, radio buttons in the menu panel. */
+    async function switchTo(locale: "hu" | "en") {
+      const { header } = siteHeader(page);
+      const texts = locale === "en" ? hu : en; // the language the page is in now
+      if (isMobile) {
+        await header.getByRole("button", { name: texts.HEADER_MENU_TOGGLE_LABEL, exact: true }).click();
+        // The radio button itself is hidden, its label is what can be tapped
+        await header.getByRole("radiogroup", { name: texts.LANGUAGE_SWITCHER_LABEL }).getByText(texts.LANGUAGE_NAMES[locale], { exact: true }).click();
+      } else {
+        // The switcher is in the top bar, which folds away while the page is scrolled down
+        const trigger = header.getByRole("button", { name: texts.LANGUAGE_SWITCHER_LABEL, exact: true });
+        await expect(async () => {
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+          await trigger.click({ timeout: 2_000 });
+        }).toPass({ timeout: 20_000 });
+        const option = page.getByRole("menuitem", { name: texts.LANGUAGE_NAMES[locale] });
+        await expect(option).toBeVisible();
+        if (locale === "en") await docScreenshot(page.locator(".MuiMenu-paper"), "UC-NAV-04-menu");
+        await option.click();
+      }
+    }
+    const expectPage = async (path: string) => {
+      await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+      await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();
+      for (const { PAGE_NOT_FOUND_LABEL } of [hu, en]) {
+        await expect(page.getByText(PAGE_NOT_FOUND_LABEL, { exact: true })).toHaveCount(0);
+      }
+    };
+
+    // The slug differs per language: the switcher leads to the same entry, there and back
+    for (const [huPath, enPath, enTitle] of [
+      [TOUR_PATHS.tour(OPEN_TOUR.slug), `/en/tours/${OPEN_TOUR.en!.slug}`, OPEN_TOUR.en!.title],
+      [REPORT_PATHS.report(MAIN_REPORT.slug), `/en/reports/${MAIN_REPORT.en!.slug}`, MAIN_REPORT.en!.title],
+      [BLOG_PATHS.post(MAIN_BLOG_POST.slug), `/en/blog/${MAIN_BLOG_POST.en!.slug}`, MAIN_BLOG_POST.en!.title],
+    ]) {
+      await test.step(huPath, async () => {
+        await openPage(page, huPath);
+        await switchTo("en");
+        await expectPage(enPath);
+        await expect(page.getByRole("heading", { name: enTitle }).filter({ visible: true }).first()).toBeVisible();
+        await switchTo("hu");
+        await expectPage(huPath);
+      });
+    }
+
+    // The same for a content page; the terms have no English version in the test databases, so
+    // they lead to the home page
+    await openPage(page, "/rolunk");
+    await switchTo("en");
+    await expectPage("/en/about-us");
+    await openPage(page, hu.TERMS_LINK);
+    await switchTo("en");
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/en");
+
+    // Without a translation it leads to the list of the section
+    await openPage(page, BLOG_PATHS.post(PAGED_BLOG_POSTS[0].slug));
+    await switchTo("en");
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/en/blog");
+
+    // A page without a slug keeps its place, also right after leaving an entry by a link
+    await openPage(page, "/");
+    await featuredList(page, "articles").locator("a.content-items__card").filter({ hasText: MAIN_REPORT.title }).click();
+    await expect(page).toHaveURL(new RegExp(`${REPORT_PATHS.report(MAIN_REPORT.slug)}$`));
+    await page.locator("header.site-header a[href='/']").first().click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/");
+    await switchTo("en");
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/en");
   });
 });

@@ -5,12 +5,14 @@ import "../globals.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 
 import { cookies } from "next/headers";
+import { getEurHufRate } from "@/data/exchange-rate";
 import { getGlobalSettings } from "@/data/loaders";
 import type { GlobalSettings } from "@/types";
 import { getSiteURL } from "@/utils/get-site-url";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/i18n/config";
 import { getTexts } from "@/i18n/texts";
 import { LocaleProvider } from "@/context/locale-context";
+import { PageAlternatesProvider } from "@/context/page-alternates-context";
 
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -114,7 +116,11 @@ export default async function RootLayout({
   // plain string here - fall back rather than render a page with a bogus lang attribute.
   const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
 
-  const { header, footer, showLanguageSwitcher } = await loader();
+  const [{ header, footer, showLanguageSwitcher }, eurHufRate] = await Promise.all([
+    loader(),
+    // Foreign visitors get a euro estimate next to the forint prices
+    locale === "hu" ? null : getEurHufRate(),
+  ]);
   const cookieStore = await cookies();
   const isLoggedIn = !!cookieStore.get(AUTH_COOKIE)?.value;
   const userEmail = cookieStore.get(USER_EMAIL_COOKIE)?.value;
@@ -130,31 +136,33 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${luckiestGuy.variable} ${sourceSans3.variable} min-h-screen flex flex-col`}
       >
-        <LocaleProvider locale={locale}>
-          <MuiThemeProvider>
-            <CookieConsentProvider
-              initialHasResponded={initialHasResponded}
-              initialRecaptchaConsented={initialRecaptchaConsented}
-              initialAnalyticsConsented={initialAnalyticsConsented}
-            >
-              <AuthProvider isLoggedIn={isLoggedIn} userEmail={userEmail}>
-                <RecaptchaProvider>
-                  <ScrollToHash />
-                  <Header
-                    data={header}
-                    socialLinks={footer ?? undefined}
-                    showLanguageSwitcher={showLanguageSwitcher}
-                  />
-                  {children}
-                  <Footer data={footer} />
-                  <ScrollToTopButton />
-                  <CookieConsentInit />
-                  <CookieConsentBanner />
-                  <GoogleAnalytics />
-                </RecaptchaProvider>
-              </AuthProvider>
-            </CookieConsentProvider>
-          </MuiThemeProvider>
+        <LocaleProvider locale={locale} eurHufRate={eurHufRate}>
+          <PageAlternatesProvider>
+            <MuiThemeProvider>
+              <CookieConsentProvider
+                initialHasResponded={initialHasResponded}
+                initialRecaptchaConsented={initialRecaptchaConsented}
+                initialAnalyticsConsented={initialAnalyticsConsented}
+              >
+                <AuthProvider isLoggedIn={isLoggedIn} userEmail={userEmail}>
+                  <RecaptchaProvider>
+                    <ScrollToHash />
+                    <Header
+                      data={header}
+                      socialLinks={footer ?? undefined}
+                      showLanguageSwitcher={showLanguageSwitcher}
+                    />
+                    {children}
+                    <Footer data={footer} />
+                    <ScrollToTopButton />
+                    <CookieConsentInit />
+                    <CookieConsentBanner />
+                    <GoogleAnalytics />
+                  </RecaptchaProvider>
+                </AuthProvider>
+              </CookieConsentProvider>
+            </MuiThemeProvider>
+          </PageAlternatesProvider>
         </LocaleProvider>
       </body>
     </html>

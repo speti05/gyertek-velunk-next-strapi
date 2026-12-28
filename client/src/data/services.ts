@@ -1,17 +1,7 @@
 import type { StrapiMutationResponse } from "@/types";
-import { getRequestLocale } from "@/data/locale";
+import { localeHeader } from "@/data/locale";
 
 const BASE_URL = process.env.STRAPI_API_URL ?? "http://localhost:1337";
-
-/**
- * Tells Strapi which language the visitor is on, so the confirmation e-mails and API
- * error messages it produces come back in that language. Strapi reads it in
- * readRequestLocale() (server/src/i18n/get-strapi-texts.ts) and falls back to Hungarian
- * when the header is absent.
- */
-async function localeHeader(): Promise<Record<string, string>> {
-  return { "x-locale": await getRequestLocale() };
-}
 
 export async function subscribeService(email: string): Promise<StrapiMutationResponse | undefined> {
   const url = new URL("/api/newsletter-signups", BASE_URL);

@@ -125,6 +125,10 @@ none, and shows them in a web inbox (https://ethereal.email/messages, log in wit
   login is printed to the Strapi log), **but the Strapi system e-mails (confirmation, password
   reset) fall back to the real `SMTP_*` settings** (`server/config/plugins.ts`) - keep the
   account set if `server/.env` holds live SMTP credentials.
+- **The account expires now and then.** Local registration then fails with
+  `535 Authentication failed` in the Strapi log. Create a new account on
+  [ethereal.email](https://ethereal.email), update `ETHEREAL_USER` / `ETHEREAL_PASS` in
+  `server/.env`, and restart Strapi.
 - **CI has no Ethereal account** (`.github/workflows/docs.yml` sets none). Setting
   `E2E_EMAIL_DELIVERY=ethereal` there would create a throwaway account for our own e-mails,
   and the Strapi system e-mails would fail on the closed `SMTP_HOST` port.
@@ -377,6 +381,8 @@ Conventions:
 | Guide says "Képernyőkép hiányzik" / "Nincs teszt" | No test run on this machine yet, or `docs:dev` was started before it. Run `yarn e2e`, then `yarn docs:dev`. |
 | Flaky first run after editing client code | The e2e client (`next dev` on `:3001`) is still compiling. Run the tests again. |
 | `http://localhost:1338 is already used` / `:3001 …` | An e2e server from an aborted run is still alive. Stop that node process. |
+| `yarn dev`: `535 Authentication failed` in the Strapi log | The Ethereal account has expired - create a new one, see [E-mails and the Ethereal account](#e-mails-and-the-ethereal-account). |
+| `yarn dev`: `connect ETIMEDOUT ...:587` in the Strapi log | The network or a VPN blocks outgoing SMTP. Turn the VPN off. |
 | Registration fails with `Error sending confirmation email` | The run sends e-mails to Ethereal (`E2E_EMAIL_DELIVERY=ethereal`) and the network blocks outgoing SMTP. Run without it - the default keeps e-mails in the outbox. |
 | `server/.tmp/e2e/` left on disk | The run was started without `run.mjs` (see above), or the process was killed. The next run replaces it, or delete it by hand. |
 

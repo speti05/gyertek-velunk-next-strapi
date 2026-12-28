@@ -1,7 +1,7 @@
 "use server";
 
 import { getTexts, type Texts } from "@/i18n/texts";
-import { getRequestLocale, localizedPath } from "@/data/locale";
+import { getRequestLocale, localizedPath, localeHeader } from "@/data/locale";
 
 import { z } from "zod";
 import { cookies } from "next/headers";
@@ -18,6 +18,7 @@ import {
 } from "./auth-service";
 import { isDev } from "@clientRoot/env";
 import { Route } from "@/i18n/config";
+import { isCountryCode } from "@/utils/european-countries";
 import { AUTH_COOKIE, USER_EMAIL_COOKIE } from "@/data/auth-guard";
 import type { FormActionState, NewsletterToggleState } from "@/data/action-state";
 import {
@@ -160,18 +161,21 @@ export async function authAction(prevState: FormActionState, formData: FormData)
       const message = data.error.message?.toLowerCase() ?? "";
       // Strapi is extended to answer with this when the account exists but is unconfirmed.
       const isUnconfirmed = message.includes("not confirmed");
+      // Strapi creates the account before it sends the mail, so the account exists here too.
+      const isEmailNotSent = message.includes("error sending confirmation email");
       const isDuplicate =
         message.includes("already taken") || message.includes("already exists");
 
       let errorMessage = MESSAGES.registrationFailed;
       if (isUnconfirmed) errorMessage = MESSAGES.emailNotConfirmed;
+      else if (isEmailNotSent) errorMessage = MESSAGES.registrationEmailNotSent;
       else if (isDuplicate) errorMessage = MESSAGES.emailAlreadyTaken;
 
       return {
         ...prevState,
         zodErrors: null,
         errorMessage,
-        unconfirmedEmail: isUnconfirmed ? validatedFields.data.email : null,
+        unconfirmedEmail: isUnconfirmed || isEmailNotSent ? validatedFields.data.email : null,
       };
     }
 
@@ -329,7 +333,7 @@ const profileSchema = (MESSAGES: Messages) => z.object({
     .string()
     .min(1, { message: MESSAGES.enterPhoneNumber })
     .regex(phoneRegex, { message: MESSAGES.invalidTelephone }),
-  country: z.string().min(1, { message: MESSAGES.invalidCountry }),
+  country: z.string().refine(isCountryCode, { message: MESSAGES.invalidCountry }),
   city: z.string().min(1, { message: MESSAGES.invalidCity }),
   zip: z.string().min(1, { message: MESSAGES.invalidZip }),
   street: z.string().min(1, { message: MESSAGES.invalidStreet }),
@@ -409,7 +413,7 @@ export async function toggleNewsletterSubscriptionAction(prevState: NewsletterTo
   try {
     const response = await fetch(url.href, {
       method,
-      headers: { Authorization: `Bearer ${jwt}` },
+      headers: { Authorization: `Bearer ${jwt}`, ...(await localeHeader()) },
     });
     if (!response.ok) throw new Error("Request failed");
   } catch {

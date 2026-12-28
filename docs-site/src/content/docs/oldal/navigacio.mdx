@@ -1,9 +1,9 @@
 ---
 title: Főoldal és navigáció
-description: Hogyan találsz meg mindent a weboldalon – a főmenü asztali gépen és telefonon, a kiemelt beszámolók és túrák, és mi történik egy nem létező címnél.
+description: Hogyan találsz meg mindent a weboldalon – a főmenü asztali gépen és telefonon, a kiemelt beszámolók és túrák, a nyelvváltás, és mi történik egy nem létező címnél.
 sidebar:
   order: 1
-usecases: [UC-NAV-01, UC-NAV-02, UC-NAV-03]
+usecases: [UC-NAV-01, UC-NAV-02, UC-NAV-03, UC-NAV-04]
 ---
 import TestCoverage from "../../../components/TestCoverage.astro";
 import Screenshot from "../../../components/Screenshot.astro";
@@ -51,6 +51,19 @@ Néhány oldalon a szervezők által **kiemelt** tartalmak is megjelennek egy r�
 A kártyára kattintva a beszámoló, illetve a túra oldalára jutsz.
 
 <Screenshot name="UC-NAV-02-featured-tours" alt="A Kiemelt túráink blokk a Beszámolók oldalon" />
+
+## Nyelvváltás
+
+<TestCoverage id="UC-NAV-04" />
+
+A fejléc jobb felső sarkában a zászlóra kattintva választhatsz a **magyar** és az **angol**
+nyelv között. Telefonon a nyelvek a **☰** menüben vannak.
+
+<Screenshot name="UC-NAV-04-menu" alt="A nyelvválasztó lenyíló menü a magyar és az angol nyelvvel" />
+
+Ha egy túrát, beszámolót vagy blogbejegyzést nézel, ugyanannak a másik nyelvű változatára
+jutsz. Ha az adott tartalomnak nincs fordítása, a túrák, a beszámolók, illetve a blog
+listája nyílik meg a választott nyelven.
 
 ## Nem létező oldal
 

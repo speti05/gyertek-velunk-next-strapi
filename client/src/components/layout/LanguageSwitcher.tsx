@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { LOCALES, switchLocalePath, type Locale } from "@/i18n/config";
 import { useLocale, useTexts } from "@/context/locale-context";
+import { usePageAlternates } from "@/context/page-alternates-context";
 import CustomIcon from "../custom-ui-components/custom-icon/custom-icon";
 import CustomFlag from "../custom-ui-components/custom-flag/custom-flag";
 import CustomTooltip from "../custom-ui-components/custom-tooltip/custom-tooltip";
@@ -11,13 +12,6 @@ import { CustomMenu, CustomMenuItem } from "../custom-ui-components/custom-menu/
 import CustomRadioGroup from "../custom-ui-components/custom-radio/custom-radio";
 
 interface LanguageSwitcherProps {
-  /**
-   * Public href per locale for the page currently shown. Pages that display one Strapi
-   * entry must pass this, because the entry's slug differs per locale and cannot be
-   * derived from the URL. Without it the current path is reused with only the section
-   * segment translated, which is correct for every route that carries no slug.
-   */
-  alternates?: Partial<Record<Locale, string>>;
   onNavigate?: () => void;
   /**
    * How the choice is offered. "menu" is the compact trigger + dropdown used in the
@@ -29,7 +23,6 @@ interface LanguageSwitcherProps {
 }
 
 export function LanguageSwitcher({
-  alternates,
   onNavigate,
   variant = "menu",
 }: Readonly<LanguageSwitcherProps>) {
@@ -39,6 +32,9 @@ export function LanguageSwitcher({
   const router = useRouter();
   const pathname = usePathname();
 
+  // Set by the pages that show one Strapi entry (<SetPageAlternates>); elsewhere the current
+  // path is reused with only its section translated
+  const alternates = usePageAlternates();
   const hrefFor = (locale: Locale) => alternates?.[locale] ?? switchLocalePath(pathname, locale);
 
   const select = (locale: Locale) => {

@@ -58,7 +58,7 @@ const blogPostData = (post: SeedArticle) => ({
 });
 
 /** What is created, per REST endpoint, in the order listed. */
-const SEEDS: { endpoint: string; entries: { slug: string; title: string; data: Record<string, unknown> }[] }[] = [
+const SEEDS: { endpoint: string; entries: { slug: string; title: string; en?: SeedTour["en"]; data: Record<string, unknown> }[] }[] = [
   { endpoint: "events", entries: SEED_TOURS.map((tour) => ({ ...tour, data: tourData(tour) })) },
   { endpoint: "articles", entries: SEED_REPORTS.map((report) => ({ ...report, data: reportData(report) })) },
   { endpoint: "blogs", entries: SEED_BLOG_POSTS.map((post) => ({ ...post, data: blogPostData(post) })) },
@@ -148,7 +148,7 @@ export default async function globalSetup() {
       await ensureOk(existing, `listing the ${endpoint}`);
       const existingSlugs = new Set(((await existing.json()) as { data: { slug: string }[] }).data.map((entry) => entry.slug));
 
-      for (const { slug, title, data } of entries) {
+      for (const { slug, title, en, data } of entries) {
         const index = imageIndex++;
         if (existingSlugs.has(slug)) continue;
         const image = await uploadImage(request, token, slug, title, index);
@@ -159,6 +159,14 @@ export default async function globalSetup() {
           data: { data: { title, slug, disabled: false, image, ...data } },
         });
         await ensureOk(response, `creating ${endpoint}/${slug}`);
+        if (!en) continue;
+        const { data: created } = (await response.json()) as { data: { documentId: string } };
+        const translation = await request.put(`${STRAPI_URL}/api/${endpoint}/${created.documentId}`, {
+          headers,
+          params: { locale: "en", status: "published" },
+          data: { data: { disabled: false, image, ...data, ...en } },
+        });
+        await ensureOk(translation, `translating ${endpoint}/${slug}`);
       }
     }
 

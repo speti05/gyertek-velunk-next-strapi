@@ -8,10 +8,16 @@
  * Media referenced by the export is matched on the target by hash, then by name.
  * Anything still missing is uploaded from the local uploads directory.
  *
+ * An export made with --locale holds translations. Those are attached to the entry with the
+ * same documentId, and only the localized fields are sent: the default-language text, dates,
+ * prices and flags on the target stay as they are. An entry that does not exist on the target
+ * is skipped, never created.
+ *
  * Dry run by default - pass --apply to actually write.
  *
  *   node scripts/import-content.mjs --target http://localhost:1337 --out exports/payloads
  *   node scripts/import-content.mjs --target https://api.example.com --token XXX --apply
+ *   node scripts/import-content.mjs --file exports/content-export-en.json --target https://api.example.com
  */
 
 import fs from "node:fs";
@@ -42,6 +48,8 @@ function loadLocalEnv(file) {
 loadLocalEnv(path.join(ROOT, "client/.env.local"));
 
 const SYSTEM_FIELDS = ["id", "documentId", "createdAt", "updatedAt", "publishedAt", "locale", "localizations"];
+// The fields marked as localized in the article, blog and event schemas.
+const LOCALIZED_FIELDS = ["title", "description", "slug", "blocks"];
 const DEFAULT_COLLECTIONS = ["articles", "blogs", "events"];
 
 function parseArgs(argv) {
@@ -171,6 +179,8 @@ async function toPayload(value, { stripId }) {
   if (isMedia(value)) return await resolveMedia(value);
 
   const out = {};
+  // Has to come first: Strapi (5.55) rejects a block whose __component follows a media field.
+  if (value.__component) out.__component = value.__component;
   for (const [key, entryValue] of Object.entries(value)) {
     if (SYSTEM_FIELDS.includes(key)) continue;
     // Component ids belong to the source database; let the target create its own.
@@ -186,9 +196,52 @@ async function findExisting(collection, slug) {
   return res.data?.[0]?.documentId ?? null;
 }
 
+/** Whether the entry exists on the target in the given locale (undefined: the default one). */
+async function existsOnTarget(collection, documentId, locale) {
+  const query = `status=draft&fields[0]=id${locale ? `&locale=${locale}` : ""}`;
+  try {
+    await api(`/api/${collection}/${documentId}?${query}`);
+    return true;
+  } catch (error) {
+    if (error.status === 404) return false;
+    throw error;
+  }
+}
+
 const summary = [];
+const skippedTranslations = [];
+
+async function importTranslation(collection, entry, status, locale) {
+  const label = `${collection}/${entry.slug} (locale=${locale}, status=${status})`;
+  if (!(await existsOnTarget(collection, entry.documentId))) {
+    skippedTranslations.push(label);
+    summary.push(`  skip   ${label}`);
+    return;
+  }
+
+  const localized = Object.fromEntries(LOCALIZED_FIELDS.map((field) => [field, entry[field]]));
+  const data = await toPayload(localized, { stripId: false });
+  const action = (await existsOnTarget(collection, entry.documentId, locale)) ? "update" : "create";
+
+  if (OUT_DIR) {
+    const dir = path.join(OUT_DIR, locale, collection);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${entry.slug}.json`), JSON.stringify({ data }, null, 2), "utf8");
+  }
+
+  if (APPLY) {
+    await api(`/api/${collection}/${entry.documentId}?locale=${locale}&status=${status}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data }),
+    });
+  }
+  summary.push(`  ${action.padEnd(6)} ${label}`);
+}
 
 async function importEntry(collection, entry, status) {
+  if (exported.locale) return importTranslation(collection, entry, status, exported.locale);
+
   const data = await toPayload(entry, { stripId: false });
   const existing = await findExisting(collection, entry.slug);
   const action = existing ? "update" : "create";
@@ -225,6 +278,7 @@ const exported = JSON.parse(fs.readFileSync(FILE, "utf8"));
 
 console.log(`source file : ${FILE}`);
 console.log(`exported at : ${exported.exportedAt} (from ${exported.source})`);
+console.log(`locale      : ${exported.locale ?? "default"}`);
 console.log(`target      : ${TARGET}`);
 console.log(`mode        : ${APPLY ? "APPLY - writing to target" : "DRY RUN - no writes"}\n`);
 
@@ -257,6 +311,10 @@ if (unverifiedMedia.size) {
 if (uploadedNow.length) console.log(`media uploaded : ${uploadedNow.length}\n  ${uploadedNow.join("\n  ")}`);
 if (missingFiles.length) {
   console.log(`\nMISSING local files (references will be empty):\n  ${missingFiles.join("\n  ")}`);
+  process.exitCode = 1;
+}
+if (skippedTranslations.length) {
+  console.log(`\nSKIPPED, no such entry on the target:\n  ${skippedTranslations.join("\n  ")}`);
   process.exitCode = 1;
 }
 if (!APPLY) console.log("\nNothing was written. Re-run with --apply --token <token> to perform the import.");

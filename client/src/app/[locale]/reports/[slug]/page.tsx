@@ -6,8 +6,11 @@ import { getRequestLocale } from "@/data/locale";
 import type { ArticleProps, Block } from "@/types";
 import { notFound } from "next/navigation";
 import { formatDateRange } from "@/utils/format-date";
+import { formatAuthor } from "@/utils/format-name";
 import { getContentBySlug } from "@/data/loaders";
 
+import { SetPageAlternates } from "@/context/page-alternates-context";
+import { Route } from "@/i18n/config";
 import { BlockRenderer } from "@/components/BlockRenderer";
 import { HeroSection } from "@/components/blocks/HeroSection";
 import { BlogCard } from "@/components/BlogCard";
@@ -54,12 +57,13 @@ export default async function SingleBlogRoute({ params, searchParams }: PageProp
 
   return (
     <div>
+      <SetPageAlternates section={Route.Reports} localizations={article.localizations} />
       <HeroSection
         id={article.id}
         heading={title}
         theme="brown"
         image={image}
-        author={author}
+        author={formatAuthor(author, locale)}
         publishedAt={formatDateRange(startDate, endDate, locale)}
         darken={true}
         tableOfContent={{ label: ARTICLE_TABLE_OF_CONTENTS_LABEL, items: tableOfContent ?? [] }}

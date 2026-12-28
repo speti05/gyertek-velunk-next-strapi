@@ -15,7 +15,6 @@ const html = emailWrapper(
     "Kilimandzsáró túra 2025",
     "250000",
     2,
-    "Ft",
     "12345678-87654321-00000000",
     "Gyertek Velünk Kft.",
     "info@gyertekvelunk.eu",

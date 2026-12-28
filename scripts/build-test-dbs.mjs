@@ -123,7 +123,8 @@ const finish = (file, edit) => {
   db.close();
 };
 
-rmSync(OUT_DIR, { recursive: true, force: true });
+// Only the databases: fixtures/uploads holds committed images
+for (const file of [FULL, NO_CONTENT]) rmSync(file, { force: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
 // The backup API gives a consistent copy even while the dev Strapi is running

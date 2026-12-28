@@ -98,6 +98,16 @@
   justify-content: center;
 }
 
+// Markdown wraps the item text in <p> when the items are separated by blank lines.
+// The `.copy p` margins would push that text below the marker.
+.markdown-list .markdown-list__content > p {
+  margin: 0;
+
+  & + p {
+    margin-top: 1rem;
+  }
+}
+
 // Code - inline `code` and fenced ``` blocks from Strapi's code button
 .markdown-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

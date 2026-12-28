@@ -22,6 +22,8 @@ export type SeedArticle = {
   featured?: boolean;
   /** Each heading becomes an item of the table of contents at the top of the page */
   sections: SeedSection[];
+  /** The English version, when it has one */
+  en?: { slug: string; title: string };
 };
 
 /** A report with a table of contents. Its description holds a word its title does not. */
@@ -30,6 +32,7 @@ export const MAIN_REPORT: SeedArticle = {
   title: "E2E Beszámoló: őszi túra a Bükkben",
   description: "Két nap a Bükk-fennsíkon: vízesések, bükkösök és egy kis gombászás a Szalajka-völgyben.",
   author: "Teszt Elek",
+  en: { slug: "e2e-report-bukk", title: "E2E Report: an autumn hike in the Bükk" },
   startIn: -40,
   endIn: -38,
   featured: true,
@@ -56,6 +59,7 @@ export const MAIN_BLOG_POST: SeedArticle = {
   title: "E2E Blog: mit vigyél egy hétvégi túrára?",
   description: "Hátizsák, réteges öltözet, elég víz - és a fejlámpa, amit mindig otthon felejtünk.",
   author: "Teszt Elek",
+  en: { slug: "e2e-blog-gear", title: "E2E Blog: what to pack for a weekend hike" },
   displayedIn: -10,
   sections: [
     {

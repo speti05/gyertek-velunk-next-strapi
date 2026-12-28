@@ -1,4 +1,6 @@
-const getPreviewPathname = (uid: string, { document }: { locale?: string; document: Record<string, unknown> }): string | null => {
+import type { Locale } from '../src/i18n/get-strapi-texts';
+
+const getPreviewPathname = (uid: string, { document }: { locale?: Locale; document: Record<string, unknown> }): string | null => {
   const { slug } = document as { slug?: string };
 
   switch (uid) {
@@ -37,7 +39,7 @@ export default ({ env }) => ({
     enabled: true,
     config: {
       allowedOrigins: env('CLIENT_URL'),
-      async handler(uid: string, { documentId, locale, status }: { documentId: string; locale?: string; status: string }) {
+      async handler(uid: string, { documentId, locale, status }: { documentId: string; locale?: Locale; status: string }) {
         // The newsletter has no page on the website; Strapi renders the e-mail itself.
         if (uid === 'api::newsletter.newsletter') {
           const params = new URLSearchParams({ secret: env('PREVIEW_SECRET'), status });

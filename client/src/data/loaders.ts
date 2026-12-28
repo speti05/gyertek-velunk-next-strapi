@@ -4,7 +4,7 @@ import { getStrapiURL } from "@/utils/get-strapi-url";
 import { getUserProfileResult } from "./auth-service";
 import { getPreviewContext, previewFetchOptions, type PreviewContext } from "@/utils/preview-mode";
 import { getViewerContext, viewerFetchOptions, type ViewerContext } from "@/data/viewer";
-import { getRequestLocale } from "@/data/locale";
+import { getRequestLocale, localeHeader } from "@/data/locale";
 import type { Locale } from "@/i18n/config";
 
 const BASE_URL = getStrapiURL();
@@ -138,6 +138,7 @@ const pageBySlugQuery = (slug: string, locale: Locale, status?: "draft") =>
       },
     },
     populate: {
+      localizations: { fields: ["slug", "locale"] },
       pageHeadlineBackground: {
         fields: ["url", "alternativeText"],
       },
@@ -398,6 +399,12 @@ export async function getContentBySlug(slug: string, path: string) {
       image: {
         fields: ["url", "alternativeText"],
       },
+      // The slugs in the other languages, for the language switcher. A disabled translation
+      // is left out, its page would not be found.
+      localizations: {
+        fields: ["slug", "locale"],
+        filters: { $and: disabledFilters(preview, viewer) },
+      },
       ...blogPopulate,
     },
   });
@@ -455,6 +462,8 @@ export interface EventSignupEntry {
     endDate: string | null;
     price: string | null;
     slug: string;
+    /** The language of the texts and the slug: Hungarian when the tour has no translation. */
+    locale: Locale;
     image: { url: string; alternativeText: string | null } | null;
   } | null;
 }
@@ -523,6 +532,8 @@ export async function getUserEventSignupsLoader(jwt: string): Promise<EventSignu
   const result = await fetchAPI(url.href, {
     method: "GET",
     authToken: jwt,
+    // The tours come back in this language
+    headers: await localeHeader(),
     next: { revalidate: 0 },
   });
 

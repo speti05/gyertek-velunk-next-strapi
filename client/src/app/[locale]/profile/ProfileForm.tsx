@@ -2,13 +2,14 @@
 
 import { useLocale, useTexts } from "@/context/locale-context";
 
-import { useActionState, useState } from "react";
+import { Fragment, useActionState, useState } from "react";
 import { useFlashMessage } from "@/hooks/use-flash-message";
 import { updateProfileAction } from "@/data/auth-actions";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
 import { CustomSelect } from "@/components/custom-ui-components/custom-select/custom-select";
 import { SubmitButtonNoSSR } from "@/components/SubmitButtonNoSSR";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
+import { nameFieldOrder } from "@/utils/format-name";
 import { getEuropeanCountries, DEFAULT_COUNTRY } from "@/utils/european-countries";
 import {
   MAX_NAME,
@@ -49,7 +50,8 @@ export function ProfileForm({
   houseNumber,
 }: ProfileFormProps) {
   const { FORM_LABELS, AUTH_SAVE_LABEL, PROFILE_BASIC_DATA_SECTION, PROFILE_ADDRESS_SECTION, PROFILE_INCOMPLETE_WARNING, PROFILE_BASIC_DATA_READONLY_INFO } = useTexts();
-  const countryOptions = getEuropeanCountries(useLocale());
+  const locale = useLocale();
+  const countryOptions = getEuropeanCountries(locale);
   const [formState, formAction] = useActionState(updateProfileAction, INITIAL_STATE);
   const zodErrors = formState?.zodErrors as Record<string, string[]> | null;
 
@@ -125,40 +127,30 @@ export function ProfileForm({
               />
             </div>
 
-            {isLastNameLocked && (
-              <input suppressHydrationWarning type="hidden" name="lastName" value={savedValues.lastName} />
-            )}
-            {isFirstNameLocked && (
-              <input suppressHydrationWarning type="hidden" name="firstName" value={savedValues.firstName} />
-            )}
-            <CustomTextInput
-              id="lastName"
-              label={FORM_LABELS.lastName}
-              name="lastName"
-              error={zodErrors?.lastName?.[0]}
-              value={values.lastName}
-              onChange={
-                isLastNameLocked
-                  ? undefined
-                  : (e) => setValues((v) => ({ ...v, lastName: e.target.value }))
-              }
-              slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
-              disabled={isLastNameLocked}
-            />
-            <CustomTextInput
-              id="firstName"
-              label={FORM_LABELS.firstName}
-              name="firstName"
-              error={zodErrors?.firstName?.[0]}
-              value={values.firstName}
-              onChange={
-                isFirstNameLocked
-                  ? undefined
-                  : (e) => setValues((v) => ({ ...v, firstName: e.target.value }))
-              }
-              slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
-              disabled={isFirstNameLocked}
-            />
+            {nameFieldOrder(locale).map((field) => {
+              const isLocked = !!savedValues[field];
+              return (
+                <Fragment key={field}>
+                  {isLocked && (
+                    <input suppressHydrationWarning type="hidden" name={field} value={savedValues[field]} />
+                  )}
+                  <CustomTextInput
+                    id={field}
+                    label={FORM_LABELS[field]}
+                    name={field}
+                    error={zodErrors?.[field]?.[0]}
+                    value={values[field]}
+                    onChange={
+                      isLocked
+                        ? undefined
+                        : (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
+                    }
+                    slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
+                    disabled={isLocked}
+                  />
+                </Fragment>
+              );
+            })}
 
             {isPhoneLocked && <input suppressHydrationWarning type="hidden" name="phone" value={savedValues.phone} />}
             <CustomTextInput

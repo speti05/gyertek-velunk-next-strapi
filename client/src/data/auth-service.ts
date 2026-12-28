@@ -1,3 +1,5 @@
+import { localeHeader } from "@/data/locale";
+
 const BASE_URL = process.env.STRAPI_API_URL ?? "http://localhost:1337";
 
 export interface AuthResponse {
@@ -40,7 +42,7 @@ export async function registerService(
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await localeHeader()) },
       body: JSON.stringify({ username, email, password }),
     });
     return await response.json();

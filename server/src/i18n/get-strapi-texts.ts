@@ -84,6 +84,12 @@ export function getStrapiTexts(locale: Locale = DEFAULT_LOCALE): StrapiTexts {
 }
 
 /**
+ * The admin notifications are always in Hungarian, whatever language the visitor used: the
+ * organizers read them. Every e-mail to ADMIN_EMAIL takes its texts from here.
+ */
+export const getAdminTexts = (): StrapiTexts => getStrapiTexts("hu");
+
+/**
  * The locale of the client that made this request.
  *
  * The Next.js server actions attach `x-locale` when they call Strapi, so a form submitted

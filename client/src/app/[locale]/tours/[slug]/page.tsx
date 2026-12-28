@@ -8,6 +8,8 @@ import { ContentList } from "@/components/ContentList";
 import { getContentBySlug } from "@/data/loaders";
 import { notFound } from "next/navigation";
 import { EventSignupForm } from "@/components/EventsSignupForm";
+import { SetPageAlternates } from "@/context/page-alternates-context";
+import { Route } from "@/i18n/config";
 import { BlockRenderer } from "@/components/BlockRenderer";
 import { EventCard } from "@/components/EventCard";
 import { cookies } from "next/headers";
@@ -45,6 +47,7 @@ export default async function SingleEventRoute({ params, searchParams }: ParamsP
 
   return (
     <>
+      <SetPageAlternates section={Route.Tours} localizations={event.localizations} />
       <div className="container">
         <ContentListHeadline headline={TOUR_SIGNUP_HEADLINE} isMain={true} />
         <div className="event-page">

@@ -9,6 +9,10 @@
  *
  *   node server/scripts/export-template-content-for-testing.mjs
  *   node server/scripts/export-template-content-for-testing.mjs --out exports/my-export.json
+ *
+ * With --locale it exports the translations in that language instead of the default one:
+ *
+ *   node server/scripts/export-template-content-for-testing.mjs --locale en
  */
 
 import fs from "node:fs";
@@ -42,7 +46,12 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const OUT = path.resolve(ROOT, args.out || "exports/content-export.json");
+// Unset means the default locale, as before.
+const LOCALE = args.locale || undefined;
+const OUT = path.resolve(
+  ROOT,
+  args.out || (LOCALE ? `exports/content-export-${LOCALE}.json` : "exports/content-export.json")
+);
 
 process.chdir(SERVER_DIR);
 
@@ -54,12 +63,14 @@ try {
   for (const { key, uid } of COLLECTIONS) {
     const published = await app.documents(uid).findMany({
       status: "published",
+      locale: LOCALE,
       populate: POPULATE,
       sort: "slug:asc",
       limit: -1,
     });
     const drafts = await app.documents(uid).findMany({
       status: "draft",
+      locale: LOCALE,
       populate: POPULATE,
       sort: "slug:asc",
       limit: -1,
@@ -81,6 +92,7 @@ try {
   const payload = {
     exportedAt: new Date().toISOString(),
     source: "document-service",
+    locale: LOCALE,
     collections,
   };
 
@@ -91,3 +103,6 @@ try {
 } finally {
   await app.destroy();
 }
+
+// Strapi leaves handles open after destroy(), which would keep the process running.
+process.exit();

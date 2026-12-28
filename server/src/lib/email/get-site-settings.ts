@@ -3,7 +3,6 @@ export interface SiteSettings {
   contactEmail: string;
   bankAccountNumber: string;
   bankBeneficiaryName: string;
-  defaultCurrency: string;
 }
 
 export const getSiteSettings = async (): Promise<SiteSettings> => {
@@ -14,6 +13,5 @@ export const getSiteSettings = async (): Promise<SiteSettings> => {
     contactEmail: settings.contactEmail,
     bankAccountNumber: settings.bankAccountNumber,
     bankBeneficiaryName: settings.bankBeneficiaryName,
-    defaultCurrency: settings.defaultCurrency,
   };
 };

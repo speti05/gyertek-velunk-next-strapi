@@ -8,7 +8,7 @@ import {
 } from "./templates/contact-request";
 import { getSiteSettings } from "./get-site-settings";
 import { getClientUrl } from "../config/client-url";
-import { getStrapiTexts, type Locale } from "../../i18n/get-strapi-texts";
+import { getAdminTexts, getStrapiTexts, type Locale } from "../../i18n/get-strapi-texts";
 
 /**
  * Sends the admin notification about a contact request and, when the requester
@@ -29,6 +29,7 @@ export const sendContactRequestEmails = async (
   locale: Locale
 ) => {
   const texts = getStrapiTexts(locale);
+  const adminTexts = getAdminTexts();
   const transporter = await getTransporter();
   const { name, phone, email, preferredContact } = data;
   const siteUrl = getClientUrl();
@@ -43,14 +44,14 @@ export const sendContactRequestEmails = async (
       await sendMailWithRetry(
         transporter,
         {
-          from: `"${texts.CONTACT_REQUEST_FROM_NAME(organizationName)}" <${process.env.SMTP_USER}>`,
+          from: `"${adminTexts.CONTACT_REQUEST_FROM_NAME(organizationName)}" <${process.env.SMTP_USER}>`,
           to: process.env.ADMIN_EMAIL,
-          subject: texts.CONTACT_REQUEST_ADMIN_MAIL_SUBJECT,
+          subject: adminTexts.CONTACT_REQUEST_ADMIN_MAIL_SUBJECT,
           html: emailWrapper(
             siteUrl,
-            adminContactRequestEmailContent(texts, name, phone, email, preferredContact),
-            texts.SYSTEM_EMAIL_SUBJECT.contactRequestAdmin,
-            texts,
+            adminContactRequestEmailContent(adminTexts, name, phone, email, preferredContact),
+            adminTexts.SYSTEM_EMAIL_SUBJECT.contactRequestAdmin,
+            adminTexts,
             organizationName
           ),
           attachments: [EMAIL_HEADER_ATTACHMENT],

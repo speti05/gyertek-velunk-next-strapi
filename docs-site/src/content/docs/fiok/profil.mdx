@@ -3,7 +3,7 @@ title: Profil
 description: Az adataid kitöltése és módosítása, a hírlevél be- és kikapcsolása, és a túrajelentkezéseid követése a profilodon.
 sidebar:
   order: 4
-usecases: [UC-PROFILE-01, UC-PROFILE-02, UC-PROFILE-03, UC-PROFILE-04]
+usecases: [UC-PROFILE-01, UC-PROFILE-02, UC-PROFILE-03, UC-PROFILE-04, UC-PROFILE-05]
 ---
 import TestCoverage from "../../../components/TestCoverage.astro";
 import Screenshot from "../../../components/Screenshot.astro";
@@ -86,3 +86,13 @@ jelentkezéskor: a számlázási és utazási adataidat, a túratársaid adatait
 és a **fizetendő végösszeget** (a részvételi díj szorozva az utazók számával).
 
 <Screenshot name="UC-PROFILE-04-details" alt="Egy jelentkezés lenyitott részletei a túratárssal és a végösszeggel" />
+
+Az angol oldalon a túrák angol címmel jelennek meg, és az angol oldalukra vezetnek. Ha egy
+túrának nincs angol fordítása, magyarul látod, és a magyar oldala nyílik meg.
+
+## Nevek sorrendje az angol oldalon
+
+<TestCoverage id="UC-PROFILE-05" />
+
+Az angol oldalon a keresztnév áll elöl, a megjelenített neveknél és a névmezőknél is. A
+profilodban tárolt adatok ettől nem változnak.

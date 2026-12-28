@@ -40,7 +40,7 @@ export const emailWrapper = (
 ) => {
   const year = new Date().getFullYear();
   return `<!DOCTYPE html>
-<html lang="hu">
+<html lang="${t.EMAIL_HTML_LANG}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,6 +63,15 @@ export const emailWrapper = (
 </body>
 </html>`;
 };
+
+/** The line under the title of a bilingual system e-mail that points to its English half. */
+export const englishBelowNote = (note: string) => `
+  <tr>
+    <td bgcolor="#F1E8D9" lang="en" style="padding:12px 40px;">
+      <p style="font-family:'Source Sans 3',Arial,sans-serif;color:#70634C;font-size:14px;line-height:20px;margin:0;">${note}</p>
+    </td>
+  </tr>
+`;
 
 /**
  * Separates the Hungarian and English halves of a bilingual system e-mail. Rendered as a

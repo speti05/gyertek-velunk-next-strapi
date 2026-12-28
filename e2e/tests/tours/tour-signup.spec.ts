@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getStrapiTexts } from "@server/i18n/get-strapi-texts";
+import { getCountryName } from "@client/utils/european-countries";
 import { formatPrice } from "@client/utils/format-price";
 import { AUTH_PATHS, createConfirmedUser, logIn, newUser, type TestUser } from "../../support/auth";
 import { docScreenshot, useCase } from "../../support/docs";
 import { waitForMail, type OutboxMail } from "../../support/outbox";
+import { STRAPI_URL } from "../../support/servers";
 import { hu, openPage } from "../../support/site";
 import {
   CLOSED_TOUR,
@@ -28,7 +30,7 @@ const mailTexts = getStrapiTexts("hu");
 const onPath = (path: string) => new RegExp(`${path}$`);
 
 /** A price the way the site prints it: "45.000 Ft" (Price.tsx, with a non-breaking space). */
-const price = (amount: string | number) => `${formatPrice(amount)} ${hu.CURRENCY}`;
+const price = (amount: string | number) => `${formatPrice(amount, "hu")} ${hu.CURRENCY}`;
 
 /** A travel document that is valid well past the start of the tour. */
 const travelDocument = () => ({
@@ -172,7 +174,7 @@ test.describe("Jelentkezés túrára", () => {
     const mailPage = await openMail(page, mail);
     await expect(mailPage.getByText(mailTexts.EVENT_SIGNUP_USER_TITLE)).toBeVisible();
     await expect(mailPage.getByText(OPEN_TOUR.title, { exact: true })).toBeVisible();
-    await expect(mailPage.locator("body")).toContainText(formatPrice(Number(OPEN_TOUR.price) * 2));
+    await expect(mailPage.locator("body")).toContainText(`${formatPrice(Number(OPEN_TOUR.price) * 2, "hu")} ${mailTexts.CURRENCY}`);
     await docScreenshot(mailPage.locator("body"), "UC-TOUR-06-email");
     await mailPage.close();
 
@@ -253,5 +255,59 @@ test.describe("Jelentkezés túrára", () => {
     // The deadline says it all - the login hint is not shown on top of it
     await expect(tour.alert(hu.SIGNUP_LOGIN_REQUIRED)).toHaveCount(0);
     await docScreenshot(tour.signupArea, "UC-TOUR-08-deadline-passed");
+  });
+
+  // Through the API, with the header the site sends (localeHeader() in client/src/data/locale.ts):
+  // the form itself is covered above, this is about the language of the e-mail
+  test("Angol visszaigazoló e-mail az angol oldalról", useCase("UC-TOUR-09"), async ({ request }) => {
+    const user = await createConfirmedUser(request, newUser("tura-angol"));
+    const login = await request.post(`${STRAPI_URL}/api/auth/local`, {
+      data: { identifier: user.email, password: user.password },
+    });
+    const { jwt } = (await login.json()) as { jwt: string };
+    const events = await request.get(`${STRAPI_URL}/api/events`, {
+      params: { locale: "en", "filters[slug][$eq]": OPEN_TOUR.en!.slug },
+    });
+    const [event] = ((await events.json()) as { data: { documentId: string }[] }).data;
+
+    const signup = await request.post(`${STRAPI_URL}/api/event-signups`, {
+      headers: { Authorization: `Bearer ${jwt}`, "x-locale": "en" },
+      data: {
+        data: {
+          firstName: "Test",
+          lastName: "Hiker",
+          email: user.email,
+          telephone: "+36 20 123 4567",
+          billingCountry: "DE",
+          birthCountry: "HU",
+          documentType: "passport",
+          event: { connect: [event.documentId] },
+        },
+      },
+    });
+    expect(signup.ok(), await signup.text()).toBe(true);
+
+    const enMailTexts = getStrapiTexts("en");
+    const mail = await waitForMail(
+      (sent) => sent.to.includes(user.email) && sent.subject === enMailTexts.EVENT_SIGNUP_USER_MAIL_SUBJECT(OPEN_TOUR.en!.title)
+    );
+    expect(mail.html).toContain(enMailTexts.EVENT_SIGNUP_USER_TITLE);
+    expect(mail.html).toContain('<html lang="en">');
+    expect(mail.html).not.toContain(OPEN_TOUR.title);
+    // Given name first in English
+    expect(mail.html).toContain("Test Hiker");
+    expect(mail.html).toContain(`${formatPrice(OPEN_TOUR.price, "en")} ${enMailTexts.CURRENCY}`);
+
+    // The admin notification stays in Hungarian: texts, tour title and name order alike
+    const adminMail = await waitForMail(
+      (sent) => sent.html.includes(`mailto:${user.email}`) && sent.subject === mailTexts.EVENT_SIGNUP_ADMIN_MAIL_SUBJECT(OPEN_TOUR.title)
+    );
+    expect(adminMail.html).toContain(mailTexts.EVENT_SIGNUP_ADMIN_TITLE);
+    expect(adminMail.html).toContain('<html lang="hu">');
+    expect(adminMail.html).toContain("Hiker Test");
+    // ...and so do the values stored as codes
+    expect(adminMail.html).toContain(getCountryName("DE", "hu"));
+    expect(adminMail.html).toContain(getCountryName("HU", "hu"));
+    expect(adminMail.html).toContain(mailTexts.DOCUMENT_TYPE_NAMES.passport);
   });
 });

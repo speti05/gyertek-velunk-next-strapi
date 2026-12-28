@@ -107,6 +107,9 @@ export const MANDATORY_CHECKBOX_TOOLTIP = "Kötelezően kipipálandó";
 
 export const CARD_PERSON = "Fő";
 export const CURRENCY = "Ft";
+/** Shown only where prices have a euro estimate, i.e. not on the Hungarian site */
+export const EURO_PRICE_NOTE =
+  "Az euróösszeg közelítő, tájékoztató jellegű. A fizetés forintban történik.";
 export const DIFFICULTY_LABEL = "Nehézség";
 
 export const FORM_LABELS = {
@@ -158,6 +161,8 @@ export const MESSAGES = {
   passwordNeedsSpecial: "A jelszónak tartalmaznia kell legalább egy speciális karaktert.",
   registrationEmailSent:
     "Regisztráció sikeres! Kérjük, erősítsd meg az email címedet a kiküldött levélben lévő linkre kattintva.",
+  registrationEmailNotSent:
+    "A fiókod létrejött, de a megerősítő emailt nem sikerült elküldeni.",
   emailNotConfirmed:
     "Ez az email cím már regisztrálva van, de még nincs megerősítve. Kérjük, erősítsd meg az email címedet a kiküldött levélben lévő linkre kattintva.",
   confirmationEmailResent:

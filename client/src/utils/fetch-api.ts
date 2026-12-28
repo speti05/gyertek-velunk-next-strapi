@@ -6,19 +6,21 @@ type NextFetchRequestConfig = {
 interface FetchAPIOptions {
   method: "GET" | "POST" | "PUT" | "DELETE";
   authToken?: string;
+  headers?: Record<string, string>;
   body?: Record<string, unknown>;
   next?: NextFetchRequestConfig;
   cache?: RequestCache;
 }
 
 export async function fetchAPI(url: string, options: FetchAPIOptions) {
-  const { method, authToken, body, next, cache } = options;
+  const { method, authToken, headers, body, next, cache } = options;
 
-  const headers: RequestInit & { next?: NextFetchRequestConfig } = {
+  const init: RequestInit & { next?: NextFetchRequestConfig } = {
     method,
     headers: {
       "Content-Type": "application/json",
       ...(authToken && { Authorization: `Bearer ${authToken}` }),
+      ...headers,
     },
     ...(body && { body: JSON.stringify(body) }),
     ...(next && { next }),
@@ -26,7 +28,7 @@ export async function fetchAPI(url: string, options: FetchAPIOptions) {
   };
 
   try {
-    const response = await fetch(url, headers);
+    const response = await fetch(url, init);
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.includes("application/json")) {
       const json = await response.json();

@@ -1035,7 +1035,6 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     contactEmail: Schema.Attribute.Email;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> & Schema.Attribute.Private;
-    defaultCurrency: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<"oneToMany", "api::site-setting.site-setting"> &
       Schema.Attribute.Private;

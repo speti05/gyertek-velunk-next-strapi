@@ -1,6 +1,7 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { mailsMatching, type OutboxMail } from "./outbox";
 import { STRAPI_URL } from "./servers";
+import type { Texts } from "@client/i18n/texts";
 import { hu, uniqueEmail } from "./site";
 
 /** An account the tests create for themselves - the fixture databases hold no users. */
@@ -17,22 +18,22 @@ export function newUser(prefix = "fiok"): TestUser {
 }
 
 /** The register page (app/[locale]/register/RegisterForm.tsx). */
-export function registerForm(page: Page) {
+export function registerForm(page: Page, texts: Texts = hu) {
   // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
   const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,
-    email: form.getByLabel(hu.FORM_LABELS.email, { exact: true }),
-    password: form.getByLabel(hu.AUTH_PASSWORD_LABEL, { exact: true }),
-    passwordConfirmation: form.getByLabel(hu.AUTH_CONFIRM_PASSWORD_LABEL, { exact: true }),
+    email: form.getByLabel(texts.FORM_LABELS.email, { exact: true }),
+    password: form.getByLabel(texts.AUTH_PASSWORD_LABEL, { exact: true }),
+    passwordConfirmation: form.getByLabel(texts.AUTH_CONFIRM_PASSWORD_LABEL, { exact: true }),
     passwordRule: (label: string) => form.locator(".auth-page__password-rule", { hasText: label }),
     terms: form.getByRole("checkbox"),
-    termsError: form.getByText(hu.AUTH_TERMS_REQUIRED_ERROR, { exact: true }),
-    submit: form.getByRole("button", { name: hu.AUTH_REGISTER_LABEL, exact: true }),
-    resendLink: form.getByRole("link", { name: hu.AUTH_RESEND_CONFIRMATION_LINK, exact: true }),
+    termsError: form.getByText(texts.AUTH_TERMS_REQUIRED_ERROR, { exact: true }),
+    submit: form.getByRole("button", { name: texts.AUTH_REGISTER_LABEL, exact: true }),
+    resendLink: form.getByRole("link", { name: texts.AUTH_RESEND_CONFIRMATION_LINK, exact: true }),
     alert: (text: string) => card.getByRole("alert").filter({ hasText: text }),
-    backToLogin: card.getByRole("link", { name: hu.AUTH_BACK_TO_LOGIN, exact: true }),
+    backToLogin: card.getByRole("link", { name: texts.AUTH_BACK_TO_LOGIN, exact: true }),
   };
 }
 
@@ -53,14 +54,14 @@ export function loginForm(page: Page) {
 }
 
 /** The forgotten password page (app/[locale]/forgot-password/ForgotPasswordForm.tsx). */
-export function forgotPasswordForm(page: Page) {
+export function forgotPasswordForm(page: Page, texts: Texts = hu) {
   // The visible one: while streaming, Next briefly holds the page twice (see tests/site/navigation.spec.ts)
   const card = page.locator(".auth-page__card").filter({ visible: true });
   const form = card.locator("form");
   return {
     card,
-    email: form.getByLabel(hu.FORM_LABELS.email, { exact: true }),
-    submit: form.getByRole("button", { name: hu.AUTH_FORGOT_PASSWORD_TITLE, exact: true }),
+    email: form.getByLabel(texts.FORM_LABELS.email, { exact: true }),
+    submit: form.getByRole("button", { name: texts.AUTH_FORGOT_PASSWORD_TITLE, exact: true }),
     alert: (text: string) => card.getByRole("alert").filter({ hasText: text }),
   };
 }
@@ -118,6 +119,7 @@ export function waitForResetMail(email: string, nth = 1) {
 
 /** The confirmation link of the mail: `<strapi>/api/auth/email-confirmation?confirmation=<code>`. */
 export function confirmationLinkOf(mail: OutboxMail): string | null {
+  // The first link is the Hungarian one - the English half of the mail follows it
   const match = mail.html.match(/href="([^"]*\/api\/auth\/email-confirmation\?confirmation=[^"]+)"/);
   return match ? match[1].replace(/&amp;/g, "&") : null;
 }

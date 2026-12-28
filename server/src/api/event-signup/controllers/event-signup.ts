@@ -14,11 +14,13 @@ export default factories.createCoreController("api::event-signup.event-signup", 
       return ctx.unauthorized();
     }
 
+    const locale = readRequestLocale(ctx);
+
     const entries = await strapi.db.query("api::event-signup.event-signup").findMany({
       where: { user: { id: userId } },
       populate: {
         event: {
-          select: ["title", "startDate", "price", "slug", "documentId"],
+          select: ["title", "startDate", "price", "slug", "documentId", "locale"],
           populate: {
             image: { select: ["url", "alternativeText"] },
           },
@@ -26,7 +28,28 @@ export default factories.createCoreController("api::event-signup.event-signup", 
       },
     });
 
-    return { data: entries };
+    // The event relation always loads the Hungarian version of the tour (see create below),
+    // so the texts and the slug are replaced with those of the visitor's language. A tour
+    // that has no translation stays Hungarian; its `locale` tells the client where to link.
+    const documentIds = entries.flatMap(({ event }) => (event ? [event.documentId] : []));
+    const translations = documentIds.length
+      ? await strapi.documents("api::event.event").findMany({
+          filters: { documentId: { $in: documentIds } },
+          locale,
+          status: "published",
+          fields: ["title", "startDate", "price", "slug", "locale"],
+        })
+      : [];
+    const translationById = new Map(translations.map((event) => [event.documentId, event]));
+
+    return {
+      data: entries.map((entry) => {
+        const translation = entry.event && translationById.get(entry.event.documentId);
+        if (!translation) return entry;
+        const { title, startDate, price, slug, locale } = translation;
+        return { ...entry, event: { ...entry.event, title, startDate, price, slug, locale } };
+      }),
+    };
   },
 
   async create(ctx) {
@@ -45,12 +68,25 @@ export default factories.createCoreController("api::event-signup.event-signup", 
       documentType, documentNumber, documentIssueDate, documentExpiryDate,
       allergies, fbLink, companions, notes,
     } = response.data;
-    const eventName = event?.title || "Unknown Event";
+
+    // A signup is not localized, so its event relation always loads the Hungarian version of
+    // the tour. The visitor's e-mail names the tour the way it was shown on the site,
+    // the admin notification keeps the Hungarian title.
+    const localizedEvent = event?.documentId
+      ? await strapi.documents("api::event.event").findOne({
+          documentId: event.documentId,
+          locale,
+          status: "published",
+          fields: ["title", "price"],
+        })
+      : null;
+    const adminEventName = event?.title || "Unknown Event";
+    const eventName = localizedEvent?.title || adminEventName;
 
     // Send emails — non-blocking, won't affect the API response
     sendSignupEmails({
-      userEmail: email, firstName, lastName, eventName, telephone,
-      eventPrice: event?.price,
+      userEmail: email, firstName, lastName, eventName, adminEventName, telephone,
+      eventPrice: localizedEvent?.price ?? event?.price,
       billingCountry, billingCity, billingZip, billingStreet, billingHouseNumber,
       wantInvoice, companyName, taxNumber,
       birthCountry, birthPlace, birthDate,

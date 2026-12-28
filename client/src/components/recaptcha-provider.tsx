@@ -1,11 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import { GoogleReCaptchaProvider, useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { useCookieConsent } from "@/context/cookie-consent-context";
+import { useLocale } from "@/context/locale-context";
 import { useRecaptchaBadgeExpand } from "@/hooks/use-recaptcha-badge-expand";
 
 type RecaptchaContextValue = {
+  /** Never rejects: resolves to an empty token when Google refuses to issue one. */
   executeRecaptcha: ((action: string) => Promise<string>) | undefined;
 };
 
@@ -16,7 +18,25 @@ export function useRecaptcha() {
 }
 
 function RecaptchaBridge({ children }: { children: React.ReactNode }) {
-  const { executeRecaptcha } = useGoogleReCaptcha();
+  const { executeRecaptcha: requestToken } = useGoogleReCaptcha();
+
+  // Google rejects the request with an empty Error when e.g. the site key does not list the
+  // current domain (typically localhost). The form is submitted without a token then, and the
+  // server decides: it skips the check in development and answers with an error in production.
+  const executeRecaptcha = useMemo(() => {
+    if (!requestToken) return undefined;
+    return async (action: string) => {
+      try {
+        return await requestToken(action);
+      } catch {
+        console.warn(
+          `reCAPTCHA gave no token. Is "${window.location.hostname}" among the domains of the site key?`
+        );
+        return "";
+      }
+    };
+  }, [requestToken]);
+
   // Only mounted once the badge is actually on the page, so the listeners are not
   // hanging off the document for visitors who never load reCAPTCHA.
   useRecaptchaBadgeExpand();
@@ -56,6 +76,7 @@ function useUnconfiguredRecaptchaMarker() {
 
 export function RecaptchaProvider({ children }: { children: React.ReactNode }) {
   const { recaptchaConsented } = useCookieConsent();
+  const locale = useLocale();
   useUnconfiguredRecaptchaMarker();
 
   if (!siteKey || !isRecaptchaConfigured || !recaptchaConsented) {
@@ -67,7 +88,7 @@ export function RecaptchaProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <GoogleReCaptchaProvider reCaptchaKey={siteKey}>
+    <GoogleReCaptchaProvider reCaptchaKey={siteKey} language={locale}>
       <RecaptchaBridge>{children}</RecaptchaBridge>
     </GoogleReCaptchaProvider>
   );

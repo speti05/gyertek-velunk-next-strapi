@@ -1,19 +1,22 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { getCountryName } from "@client/utils/european-countries";
 import { formatDate } from "@client/utils/format-date";
 import { formatPrice } from "@client/utils/format-price";
+import { getTexts } from "@client/i18n/texts";
+import { MAIN_BLOG_POST } from "../../support/articles";
 import { AUTH_PATHS, createConfirmedUser, logIn, newUser } from "../../support/auth";
 import { isoDateIn } from "../../support/content-list";
 import { docScreenshot, useCase } from "../../support/docs";
 import { profilePage, signupDetail, signUpForTour } from "../../support/profile";
 import { hu, openPage, reloadPage } from "../../support/site";
-import { completeProfileData, fillProfile, OPEN_TOUR, TOUR_PATHS, type ProfileData } from "../../support/tours";
+import { completeProfileData, fillProfile, OPEN_TOUR, PAGED_TOURS, TOUR_PATHS, type ProfileData } from "../../support/tours";
 
 // Docs: docs-site/src/content/docs/fiok/profil.mdx
 
 const onPath = (path: string) => new RegExp(`${path}$`);
 
 /** A price the way the site prints it: "90.000 Ft" (Price.tsx, with a non-breaking space). */
-const price = (amount: number) => `${formatPrice(amount)} ${hu.CURRENCY}`;
+const price = (amount: number) => `${formatPrice(amount, "hu")} ${hu.CURRENCY}`;
 
 /** An account that is logged in on `page` and looks at its profile - filled in when `profile` is given. */
 async function openOwnProfile(page: Page, request: APIRequestContext, prefix: string, profile?: ProfileData) {
@@ -142,14 +145,14 @@ test.describe("Profil", () => {
     const data = completeProfileData();
     const user = await createConfirmedUser(request, newUser("profil-turak"));
     await fillProfile(request, user, data);
-    await signUpForTour(request, user, data, OPEN_TOUR.slug, {
+    const signup = {
       wantInvoice: true,
       companyName: "Teszt Kft.",
       taxNumber: "12345678142",
-      birthCountry: "Magyarország",
+      birthCountry: "HU",
       birthPlace: "Veszprém",
       birthDate: "1990-05-15",
-      documentType: hu.SIGNUP_DOCUMENT_TYPE_ID_CARD,
+      documentType: "id_card",
       documentNumber: "123456AB",
       documentIssueDate: isoDateIn(-2 * 365),
       documentExpiryDate: isoDateIn(8 * 365),
@@ -160,10 +163,10 @@ test.describe("Profil", () => {
           lastName: "Társ",
           firstName: "Tamás",
           phone: "+36207654321",
-          birthCountry: "Magyarország",
+          birthCountry: "DE",
           birthPlace: "Győr",
           birthDate: "1988-09-02",
-          documentType: hu.SIGNUP_DOCUMENT_TYPE_PASSPORT,
+          documentType: "passport",
           documentNumber: "AB1234567",
           documentIssueDate: isoDateIn(-365),
           documentExpiryDate: isoDateIn(9 * 365),
@@ -172,7 +175,8 @@ test.describe("Profil", () => {
         },
       ],
       notes: "Vegetáriánus menüt kérünk.",
-    });
+    };
+    await signUpForTour(request, user, data, OPEN_TOUR.slug, signup);
     await openPage(page, AUTH_PATHS.login);
     await logIn(page, user);
     await expect(page).toHaveURL(onPath(AUTH_PATHS.profile));
@@ -193,6 +197,8 @@ test.describe("Profil", () => {
     await expect(signupDetail(details, hu.FORM_LABELS.city).first()).toHaveText(data.city);
     await expect(signupDetail(details, hu.SIGNUP_BILLING_COMPANY_NAME)).toHaveText("Teszt Kft.");
     await expect(signupDetail(details, hu.SIGNUP_TRAVEL_BIRTH_PLACE).first()).toHaveText("Veszprém");
+    await expect(signupDetail(details, hu.SIGNUP_TRAVEL_BIRTH_COUNTRY)).toHaveText([getCountryName("HU", "hu"), getCountryName("DE", "hu")]);
+    await expect(signupDetail(details, hu.SIGNUP_TRAVEL_DOCUMENT_TYPE)).toHaveText([hu.SIGNUP_DOCUMENT_TYPE_ID_CARD, hu.SIGNUP_DOCUMENT_TYPE_PASSPORT]);
     await expect(details.getByText(hu.SIGNUP_COMPANION_TITLE(1), { exact: true })).toBeVisible();
     await expect(details).toContainText("Társ Tamás");
     await expect(details).toContainText("Vegetáriánus menüt kérünk.");
@@ -203,5 +209,59 @@ test.describe("Profil", () => {
     // The title leads back to the tour
     await tour.getByRole("link", { name: OPEN_TOUR.title, exact: true }).click();
     await expect(page).toHaveURL(onPath(TOUR_PATHS.tour(OPEN_TOUR.slug)));
+
+    // On the English site the same signup shows the English tour and links to its page.
+    // A tour without a translation stays Hungarian and links to its Hungarian page.
+    const en = OPEN_TOUR.en!;
+    const untranslated = PAGED_TOURS[0];
+    await signUpForTour(request, user, data, untranslated.slug, signup);
+    await openPage(page, "/en/profile");
+    const tourTitles = page.locator(".profile-tour__title");
+    await expect(tourTitles).toHaveText([en.title, untranslated.title]);
+    await expect(tourTitles.getByRole("link", { name: untranslated.title, exact: true })).toHaveAttribute(
+      "href",
+      TOUR_PATHS.tour(untranslated.slug),
+    );
+    // The countries and the document types are stored as codes, so they show in English
+    const enTexts = getTexts("en");
+    const enTour = page.locator(".profile-tour").filter({ hasText: en.title });
+    await enTour.getByRole("button", { name: enTexts.PROFILE_SIGNUP_DETAILS_SHOW }).click();
+    await expect(signupDetail(enTour, enTexts.SIGNUP_TRAVEL_BIRTH_COUNTRY)).toHaveText([getCountryName("HU", "en"), getCountryName("DE", "en")]);
+    await expect(signupDetail(enTour, enTexts.SIGNUP_TRAVEL_DOCUMENT_TYPE)).toHaveText([
+      enTexts.SIGNUP_DOCUMENT_TYPE_ID_CARD,
+      enTexts.SIGNUP_DOCUMENT_TYPE_PASSPORT,
+    ]);
+    await tourTitles.getByRole("link", { name: en.title, exact: true }).click();
+    await expect(page).toHaveURL(onPath(`/en/tours/${en.slug}`));
+    await expect(page.getByRole("heading", { name: en.title }).first()).toBeVisible();
+  });
+
+  test("Nevek sorrendje az angol oldalon", useCase("UC-PROFILE-05"), async ({ page, request }) => {
+    const en = getTexts("en");
+    const data = completeProfileData();
+    await openOwnProfile(page, request, "profil-angol", data);
+    await expect(page.locator(".profile-identity__name")).toHaveText(`${data.lastName} ${data.firstName}`);
+
+    // Given name first in English: the shown name, its initials and the order of the inputs
+    await openPage(page, "/en/profile");
+    await expect(page.locator(".profile-identity__name")).toHaveText(`${data.firstName} ${data.lastName}`);
+    await expect(page.locator(".profile-identity__avatar")).toHaveText(`${data.firstName[0]}${data.lastName[0]}`);
+    const nameInputs = page.locator("form.profile-form").locator("#firstName, #lastName");
+    await expect(nameInputs.nth(0)).toHaveValue(data.firstName);
+    await expect(nameInputs.nth(1)).toHaveValue(data.lastName);
+
+    // The signup dialog
+    await openPage(page, `/en/tours/${OPEN_TOUR.en!.slug}`);
+    // Prices are grouped with a comma in English; the euro estimate depends on the ECB being reachable
+    await expect(page.locator(".signup-form__details")).toContainText(`${formatPrice(OPEN_TOUR.price, "en")}\u00A0${en.CURRENCY}`);
+    await page.getByRole("button", { name: en.SIGNUP_BUTTON_LABEL, exact: true }).click();
+    const dialogNames = page.getByRole("dialog").locator(".signup-form__name-container input");
+    await expect(dialogNames.nth(0)).toHaveValue(data.firstName);
+    await expect(dialogNames.nth(1)).toHaveValue(data.lastName);
+
+    // The author of a blog post, stored once in Hungarian order for every language
+    const [familyName, givenName] = MAIN_BLOG_POST.author.split(" ");
+    await openPage(page, `/en/blog/${MAIN_BLOG_POST.en!.slug}`);
+    await expect(page.locator(".hero__author").filter({ visible: true })).toHaveText(`${givenName} ${familyName}`);
   });
 });

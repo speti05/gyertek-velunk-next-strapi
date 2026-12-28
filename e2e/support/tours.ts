@@ -28,6 +28,8 @@ export type SeedTour = {
   registrationDeadlineIn: number;
   /** Listed in the "Kiemelt túráink" blocks */
   featured?: boolean;
+  /** The English version of the tour, when it has one */
+  en?: { slug: string; title: string };
 };
 
 /** Open for signup - the signup tests use this one. Its description holds a word its title does not. */
@@ -41,6 +43,7 @@ export const OPEN_TOUR: SeedTour = {
   endIn: 61,
   registrationDeadlineIn: 45,
   featured: true,
+  en: { slug: "e2e-open-tour", title: "E2E Open tour in the Bakony" },
 };
 
 /** The word only the description of OPEN_TOUR contains - searching it finds the tour. */
@@ -194,7 +197,7 @@ export function completeProfileData(): ProfileData {
     firstName: "Elek",
     lastName: `Teszt${Math.random().toString(36).slice(2, 6)}`,
     phone: "+36301234567", // the format the profile form accepts (no spaces)
-    country: "Magyarország",
+    country: "HU", // stored as a code (client/src/utils/european-countries.ts)
     city: "Budapest",
     zip: "1111",
     street: "Túra utca",

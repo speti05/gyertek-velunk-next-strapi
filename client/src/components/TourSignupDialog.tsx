@@ -1,15 +1,6 @@
 "use client";
 
 import { useLocale, useLocalizedPath, useTexts } from "@/context/locale-context";
-// These four double as the value persisted on the signup (and compared against form
-// state), so they must stay language independent. Only their visible label, rendered
-// from useTexts() below, is translated.
-import {
-  SIGNUP_BIRTH_COUNTRY_OTHER as BIRTH_COUNTRY_OTHER,
-  SIGNUP_DOCUMENT_TYPE_PASSPORT as DOCUMENT_TYPE_PASSPORT_VALUE,
-  SIGNUP_DOCUMENT_TYPE_ID_CARD as DOCUMENT_TYPE_ID_CARD_VALUE,
-  SIGNUP_DOCUMENT_TYPE_STUDENT_CARD as DOCUMENT_TYPE_STUDENT_CARD_VALUE,
-} from "@/i18n/texts-client";
 
 import { useState } from "react";
 import CustomBox from "@/components/custom-ui-components/custom-box/custom-box";
@@ -25,9 +16,11 @@ import { CustomCheckbox } from "@/components/custom-ui-components/custom-checkbo
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
 import { UserProfile } from "@/data/auth-service";
 import { formatDate } from "@/utils/format-date";
+import { formatFullName, nameFieldOrder } from "@/utils/format-name";
 import { parsePrice } from "@/utils/format-price";
-import { Price } from "@/components/Price";
-import { getEuropeanCountries, DEFAULT_COUNTRY } from "@/utils/european-countries";
+import { EuroPriceNote, Price } from "@/components/Price";
+import { getDocumentTypeOptions } from "@/utils/document-types";
+import { getEuropeanCountries, DEFAULT_COUNTRY, OTHER_COUNTRY } from "@/utils/european-countries";
 import CustomTypography from "@/components/custom-ui-components/custom-typography/custom-typography";
 import { colors } from "@/sass/mui-override/colors";
 import {
@@ -137,21 +130,18 @@ export function TourSignupDialog({
   endDate,
   price,
 }: TourSignupDialogProps) {
-  const { CURRENCY, FORM_LABELS, SIGNUP_ABORT_CONFIRM_CANCEL, SIGNUP_ABORT_CONFIRM_CONTENT, SIGNUP_ABORT_CONFIRM_PROCEED, SIGNUP_ABORT_CONFIRM_TITLE, SIGNUP_ASZF_BUTTON_LABEL, SIGNUP_BACK_LABEL, SIGNUP_BILLING_ADDRESS_LABEL, SIGNUP_BILLING_COMPANY_NAME, SIGNUP_BILLING_INFO, SIGNUP_BILLING_TAX_NUMBER, SIGNUP_BILLING_WANT_INVOICE, SIGNUP_BIRTH_COUNTRY_OTHER, SIGNUP_CLOSE_LABEL, SIGNUP_COMPANION_ADD_BUTTON, SIGNUP_COMPANION_INFO, SIGNUP_COMPANION_MAX_INFO, SIGNUP_COMPANION_REMOVE, SIGNUP_COMPANION_TITLE, SIGNUP_CONFIRM_AWAIT_EMAIL_LABEL, SIGNUP_DIALOG_TITLE_PREFIX, SIGNUP_DOCUMENT_TYPE_ID_CARD, SIGNUP_DOCUMENT_TYPE_PASSPORT, SIGNUP_DOCUMENT_TYPE_STUDENT_CARD, SIGNUP_NEXT_LABEL, SIGNUP_PRIVACY_BUTTON_LABEL, SIGNUP_STEP_BILLING, SIGNUP_STEP_COMPANIONS, SIGNUP_STEP_SUMMARY, SIGNUP_STEP_TRAVEL, SIGNUP_SUBMIT_LABEL, SIGNUP_SUMMARY_NOTES, SIGNUP_SUMMARY_SCHEDULE, SIGNUP_SUMMARY_TOTAL_PRICE, SIGNUP_SUMMARY_TRAVELERS, SIGNUP_SUMMARY_TRAVELER_NAMES, SIGNUP_SUMMARY_TRAVELER_UNIT, SIGNUP_TOUR_CONTRACT_LABEL, SIGNUP_TOUR_INFO_IN_PROFILE, SIGNUP_TRAVEL_ALLERGIES, SIGNUP_TRAVEL_BIRTH_COUNTRY, SIGNUP_TRAVEL_BIRTH_DATE, SIGNUP_TRAVEL_BIRTH_PLACE, SIGNUP_TRAVEL_DOCUMENT_EXPIRY_DATE, SIGNUP_TRAVEL_DOCUMENT_ISSUE_DATE, SIGNUP_TRAVEL_DOCUMENT_NUMBER, SIGNUP_TRAVEL_DOCUMENT_TYPE, SIGNUP_TRAVEL_FB_INFO, SIGNUP_TRAVEL_FB_LINK, SIGNUP_VALIDATION, TERMS_LINK, PRIVACY_LINK, TRAVEL_CONTRACT_LINK } = useTexts();
+  const texts = useTexts();
+  const { CURRENCY, FORM_LABELS, SIGNUP_ABORT_CONFIRM_CANCEL, SIGNUP_ABORT_CONFIRM_CONTENT, SIGNUP_ABORT_CONFIRM_PROCEED, SIGNUP_ABORT_CONFIRM_TITLE, SIGNUP_ASZF_BUTTON_LABEL, SIGNUP_BACK_LABEL, SIGNUP_BILLING_ADDRESS_LABEL, SIGNUP_BILLING_COMPANY_NAME, SIGNUP_BILLING_INFO, SIGNUP_BILLING_TAX_NUMBER, SIGNUP_BILLING_WANT_INVOICE, SIGNUP_BIRTH_COUNTRY_OTHER, SIGNUP_CLOSE_LABEL, SIGNUP_COMPANION_ADD_BUTTON, SIGNUP_COMPANION_INFO, SIGNUP_COMPANION_MAX_INFO, SIGNUP_COMPANION_REMOVE, SIGNUP_COMPANION_TITLE, SIGNUP_CONFIRM_AWAIT_EMAIL_LABEL, SIGNUP_DIALOG_TITLE_PREFIX, SIGNUP_NEXT_LABEL, SIGNUP_PRIVACY_BUTTON_LABEL, SIGNUP_STEP_BILLING, SIGNUP_STEP_COMPANIONS, SIGNUP_STEP_SUMMARY, SIGNUP_STEP_TRAVEL, SIGNUP_SUBMIT_LABEL, SIGNUP_SUMMARY_NOTES, SIGNUP_SUMMARY_SCHEDULE, SIGNUP_SUMMARY_TOTAL_PRICE, SIGNUP_SUMMARY_TRAVELERS, SIGNUP_SUMMARY_TRAVELER_NAMES, SIGNUP_SUMMARY_TRAVELER_UNIT, SIGNUP_TOUR_CONTRACT_LABEL, SIGNUP_TOUR_INFO_IN_PROFILE, SIGNUP_TRAVEL_ALLERGIES, SIGNUP_TRAVEL_BIRTH_COUNTRY, SIGNUP_TRAVEL_BIRTH_DATE, SIGNUP_TRAVEL_BIRTH_PLACE, SIGNUP_TRAVEL_DOCUMENT_EXPIRY_DATE, SIGNUP_TRAVEL_DOCUMENT_ISSUE_DATE, SIGNUP_TRAVEL_DOCUMENT_NUMBER, SIGNUP_TRAVEL_DOCUMENT_TYPE, SIGNUP_TRAVEL_FB_INFO, SIGNUP_TRAVEL_FB_LINK, SIGNUP_VALIDATION, TERMS_LINK, PRIVACY_LINK, TRAVEL_CONTRACT_LINK } = texts;
   const localizePath = useLocalizedPath();
   const locale = useLocale();
   const countryOptions = getEuropeanCountries(locale);
 
   const BIRTH_COUNTRY_OPTIONS = [
-    { value: BIRTH_COUNTRY_OTHER, name: SIGNUP_BIRTH_COUNTRY_OTHER },
+    { value: OTHER_COUNTRY, name: SIGNUP_BIRTH_COUNTRY_OTHER },
     ...countryOptions,
   ];
 
-  const DOCUMENT_TYPE_OPTIONS = [
-    { value: DOCUMENT_TYPE_PASSPORT_VALUE, name: SIGNUP_DOCUMENT_TYPE_PASSPORT },
-    { value: DOCUMENT_TYPE_ID_CARD_VALUE, name: SIGNUP_DOCUMENT_TYPE_ID_CARD },
-    { value: DOCUMENT_TYPE_STUDENT_CARD_VALUE, name: SIGNUP_DOCUMENT_TYPE_STUDENT_CARD },
-  ];
+  const DOCUMENT_TYPE_OPTIONS = getDocumentTypeOptions(texts);
 
   const STEPS = [
     SIGNUP_STEP_BILLING,
@@ -167,7 +157,7 @@ export function TourSignupDialog({
   const [companyName, setCompanyName] = useState("");
   const [taxNumber, setTaxNumber] = useState("");
 
-  const [birthCountry, setBirthCountry] = useState(DEFAULT_COUNTRY);
+  const [birthCountry, setBirthCountry] = useState<string>(DEFAULT_COUNTRY);
   const [birthCountryCustom, setBirthCountryCustom] = useState("");
   const [birthPlace, setBirthPlace] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -234,7 +224,7 @@ export function TourSignupDialog({
     const maxBirthDate = getMaxBirthDate();
     const maxExpiryDate = getMaxExpiryDate();
 
-    if (birthCountry === BIRTH_COUNTRY_OTHER && !birthCountryCustom.trim()) {
+    if (birthCountry === OTHER_COUNTRY && !birthCountryCustom.trim()) {
       errors.birthCountryCustom = SIGNUP_VALIDATION.birthCountryRequired;
     }
 
@@ -290,7 +280,7 @@ export function TourSignupDialog({
       if (!c.lastName.trim()) errors[`${p}lastName`] = SIGNUP_VALIDATION.required;
       if (!c.firstName.trim()) errors[`${p}firstName`] = SIGNUP_VALIDATION.required;
       if (!c.phone.trim()) errors[`${p}phone`] = SIGNUP_VALIDATION.required;
-      if (c.birthCountry === BIRTH_COUNTRY_OTHER && !companionBirthCountryCustoms[idx]?.trim()) {
+      if (c.birthCountry === OTHER_COUNTRY && !companionBirthCountryCustoms[idx]?.trim()) {
         errors[`${p}birthCountryCustom`] = SIGNUP_VALIDATION.birthCountryRequired;
       }
 
@@ -358,11 +348,11 @@ export function TourSignupDialog({
   function handleSubmit() {
     if (!accepted) return;
     const resolvedBirthCountry =
-      birthCountry === BIRTH_COUNTRY_OTHER ? birthCountryCustom : birthCountry;
+      birthCountry === OTHER_COUNTRY ? birthCountryCustom : birthCountry;
     const resolvedCompanions = companions.map((c, idx) => ({
       ...c,
       birthCountry:
-        c.birthCountry === BIRTH_COUNTRY_OTHER
+        c.birthCountry === OTHER_COUNTRY
           ? (companionBirthCountryCustoms[idx] ?? "")
           : c.birthCountry,
     }));
@@ -457,16 +447,14 @@ export function TourSignupDialog({
           <CustomBox sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <CustomAlertMessage infoMessage={SIGNUP_BILLING_INFO} />
             <div className="signup-form__name-container signup-form__name-container--stack-on-phone">
-              <CustomTextInput
-                label={FORM_LABELS.lastName}
-                value={userProfile.lastName ?? ""}
-                disabled
-              />
-              <CustomTextInput
-                label={FORM_LABELS.firstName}
-                value={userProfile.firstName ?? ""}
-                disabled
-              />
+              {nameFieldOrder(locale).map((field) => (
+                <CustomTextInput
+                  key={field}
+                  label={FORM_LABELS[field]}
+                  value={userProfile[field] ?? ""}
+                  disabled
+                />
+              ))}
             </div>
             <CustomTextInput label={FORM_LABELS.phone} value={userProfile.phone ?? ""} disabled />
             {/* body1 resolves to 10px against the 62.5% root, so the size is set explicitly
@@ -557,11 +545,11 @@ export function TourSignupDialog({
               }}
               options={BIRTH_COUNTRY_OPTIONS}
               renderOption={(option) =>
-                option.value === BIRTH_COUNTRY_OTHER ? <strong>{option.name}</strong> : option.name
+                option.value === OTHER_COUNTRY ? <strong>{option.name}</strong> : option.name
               }
               required
             />
-            {birthCountry === BIRTH_COUNTRY_OTHER && (
+            {birthCountry === OTHER_COUNTRY && (
               <CustomTextInput
                 label={SIGNUP_TRAVEL_BIRTH_COUNTRY}
                 value={birthCountryCustom}
@@ -675,22 +663,17 @@ export function TourSignupDialog({
                   </CustomButton>
                 </CustomBox>
                 <div className="signup-form__name-container signup-form__name-container--stack-on-phone">
-                  <CustomTextInput
-                    label={FORM_LABELS.lastName}
-                    value={companion.lastName}
-                    onChange={(e) => updateCompanion(idx, "lastName", e.target.value)}
-                    error={stepErrors[`companion_${idx}_lastName`]}
-                    required
-                    slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
-                  />
-                  <CustomTextInput
-                    label={FORM_LABELS.firstName}
-                    value={companion.firstName}
-                    onChange={(e) => updateCompanion(idx, "firstName", e.target.value)}
-                    error={stepErrors[`companion_${idx}_firstName`]}
-                    required
-                    slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
-                  />
+                  {nameFieldOrder(locale).map((field) => (
+                    <CustomTextInput
+                      key={field}
+                      label={FORM_LABELS[field]}
+                      value={companion[field]}
+                      onChange={(e) => updateCompanion(idx, field, e.target.value)}
+                      error={stepErrors[`companion_${idx}_${field}`]}
+                      required
+                      slotProps={{ htmlInput: { maxLength: MAX_NAME } }}
+                    />
+                  ))}
                 </div>
                 <CustomTextInput
                   label={FORM_LABELS.telephone}
@@ -714,7 +697,7 @@ export function TourSignupDialog({
                   }}
                   options={BIRTH_COUNTRY_OPTIONS}
                   renderOption={(option) =>
-                    option.value === BIRTH_COUNTRY_OTHER ? (
+                    option.value === OTHER_COUNTRY ? (
                       <strong>{option.name}</strong>
                     ) : (
                       option.name
@@ -722,7 +705,7 @@ export function TourSignupDialog({
                   }
                   required
                 />
-                {companion.birthCountry === BIRTH_COUNTRY_OTHER && (
+                {companion.birthCountry === OTHER_COUNTRY && (
                   <CustomTextInput
                     label={SIGNUP_TRAVEL_BIRTH_COUNTRY}
                     value={companionBirthCountryCustoms[idx] ?? ""}
@@ -833,8 +816,8 @@ export function TourSignupDialog({
                 <span className="font-semibold">{SIGNUP_SUMMARY_TRAVELER_NAMES}:</span>
                 <span>
                   {[
-                    `${userProfile.lastName ?? ""} ${userProfile.firstName ?? ""}`.trim(),
-                    ...companions.map((c) => `${c.lastName} ${c.firstName}`.trim()),
+                    formatFullName(userProfile, locale),
+                    ...companions.map((c) => formatFullName(c, locale)),
                   ].join(", ")}
                 </span>
 
@@ -859,6 +842,7 @@ export function TourSignupDialog({
                       >
                         ({totalTravelers} × <Price amount={numericPrice} currency={CURRENCY} />)
                       </CustomTypography>
+                      <EuroPriceNote />
                     </span>
                   </>
                 )}

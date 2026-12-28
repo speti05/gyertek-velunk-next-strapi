@@ -23,7 +23,7 @@ type Config = { uid: UID.ContentType };
 const isFullAccessToken = (ctx: {
   state?: { auth?: { strategy?: { name?: string }; credentials?: { type?: string } } };
 }) =>
-  ctx.state?.auth?.strategy?.name === "api-token" &&
+  ctx.state?.auth?.strategy?.name === "content-api-token" &&
   ctx.state?.auth?.credentials?.type === "full-access";
 
 const hideDisabledContent = (

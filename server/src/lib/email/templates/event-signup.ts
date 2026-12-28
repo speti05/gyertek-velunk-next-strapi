@@ -1,12 +1,19 @@
 import type { StrapiTexts } from "../../../i18n/get-strapi-texts";
+import { getCountryName } from "../../country-name";
 
-// Same format as the site's Price component: thousands grouped with a dot in every
-// language. Older entries may still hold separators, so only the digits are kept.
+// Same format as the site's Price component (client/src/utils/format-price.ts). Older entries may still hold separators, so only the digits are kept.
 const parsePrice = (price?: string) => Number(price?.replace(/\D/g, "") || 0);
-const formatPrice = (amount: number) =>
+const formatPrice = (t: StrapiTexts, amount: number) =>
   Math.round(amount)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, t.THOUSANDS_SEPARATOR);
+
+/** Rounded to 1, 5 or 10 euros depending on its size, so it does not read as an exact price. */
+const formatEuroEstimate = (t: StrapiTexts, forints: number, eurHufRate: number) => {
+  const euros = forints / eurHufRate;
+  const step = euros < 100 ? 1 : euros < 500 ? 5 : 10;
+  return `≈&nbsp;€${formatPrice(t, Math.max(1, Math.round(euros / step) * step))}`;
+};
 
 export const userEmailContent = (
   t: StrapiTexts,
@@ -15,17 +22,22 @@ export const userEmailContent = (
   eventName: string,
   price?: string,
   totalTravelers?: number,
-  currency?: string,
   bankAccountNumber?: string,
   bankBeneficiaryName?: string,
   contactEmail?: string,
-  organizationName?: string
+  organizationName?: string,
+  /** Forints per euro: adds an informative euro estimate to the amount due */
+  eurHufRate?: number | null
 ) => {
   const numericPrice = parsePrice(price);
   const travelers = totalTravelers ?? 1;
   const totalPrice = numericPrice * travelers;
   const totalPriceFormatted =
-    totalPrice > 0 ? `${formatPrice(totalPrice)} ${currency ?? t.CURRENCY_FALLBACK}` : null;
+    totalPrice > 0 ? `${formatPrice(t, totalPrice)} ${t.CURRENCY}` : null;
+  const euroEstimate =
+    totalPrice > 0 && eurHufRate
+      ? formatEuroEstimate(t, totalPrice, eurHufRate)
+      : null;
   const contactEmailLink = `<a href="mailto:${contactEmail}" style="color:#377F76;text-decoration:none;">${contactEmail}</a>`;
   return `
   <tr>
@@ -48,7 +60,7 @@ export const userEmailContent = (
       <h2 style="font-family:'Source Sans 3',Arial,sans-serif;color:#377F76;font-size:26px;margin:0 0 20px;text-align:center;letter-spacing:1px;font-weight:400;">${t.EVENT_SIGNUP_USER_TITLE}</h2>
 
       <p style="font-family:'Source Sans 3',Arial,sans-serif;color:#333333;font-size:16px;line-height:26px;margin:0 0 12px;">
-        ${t.EMAIL_GREETING(`<strong>${lastName} ${firstName}</strong>`)}
+        ${t.EMAIL_GREETING(`<strong>${t.FULL_NAME(lastName, firstName)}</strong>`)}
       </p>
       <p style="font-family:'Source Sans 3',Arial,sans-serif;color:#555555;font-size:16px;line-height:26px;margin:0 0 32px;">
         ${t.EVENT_SIGNUP_USER_INTRO}
@@ -79,7 +91,7 @@ export const userEmailContent = (
                 totalPriceFormatted
                   ? `<tr>
                 <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#70634C;font-size:14px;font-weight:600;padding:3px 12px 3px 0;white-space:nowrap;">${t.TRANSFER_AMOUNT_LABEL}</td>
-                <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#333333;font-size:14px;font-weight:700;padding:3px 0;">${totalPriceFormatted}</td>
+                <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#333333;font-size:14px;font-weight:700;padding:3px 0;">${totalPriceFormatted}${euroEstimate ? ` <span style="font-weight:400;">(${euroEstimate})<br><span style="color:#70634C;font-size:12px;">${t.TRANSFER_EURO_NOTE}</span></span>` : ""}</td>
               </tr>`
                   : ""
               }
@@ -93,7 +105,7 @@ export const userEmailContent = (
               </tr>
               <tr>
                 <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#70634C;font-size:14px;font-weight:600;padding:3px 12px 3px 0;white-space:nowrap;">${t.TRANSFER_REFERENCE_LABEL}</td>
-                <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#333333;font-size:14px;padding:3px 0;">${eventName} + ${lastName} ${firstName}</td>
+                <td style="font-family:'Source Sans 3',Arial,sans-serif;color:#333333;font-size:14px;padding:3px 0;">${eventName} + ${t.FULL_NAME(lastName, firstName)}</td>
               </tr>
             </table>
           </td>
@@ -242,18 +254,22 @@ export const adminEmailContent = (
     .filter(Boolean)
     .join(" ");
 
+  // Stored as codes, printed in the language of the e-mail
+  const countryName = (stored?: string) => getCountryName(stored, t.EMAIL_HTML_LANG);
+  const documentTypeName = (stored?: string) => t.DOCUMENT_TYPE_NAMES[stored] ?? stored;
+
   const fbLinkHtml = (link: string) =>
     `<a href="${link}" style="color:#377F76;text-decoration:none;" target="_blank">${link}</a>`;
 
   const companionsSections = (companions ?? [])
     .map((c, idx) => {
       const companionRows = [
-        row(t.LABEL_NAME, `${c.lastName} ${c.firstName}`, "#F1E8D9"),
+        row(t.LABEL_NAME, t.FULL_NAME(c.lastName, c.firstName), "#F1E8D9"),
         row(t.LABEL_PHONE, c.phone, "#ffffff"),
-        row(t.LABEL_BIRTH_COUNTRY, c.birthCountry, "#F1E8D9"),
+        row(t.LABEL_BIRTH_COUNTRY, countryName(c.birthCountry), "#F1E8D9"),
         row(t.LABEL_BIRTH_PLACE, c.birthPlace, "#ffffff"),
         row(t.LABEL_BIRTH_DATE, c.birthDate, "#F1E8D9"),
-        row(t.LABEL_DOCUMENT_TYPE, c.documentType, "#ffffff"),
+        row(t.LABEL_DOCUMENT_TYPE, documentTypeName(c.documentType), "#ffffff"),
         row(t.LABEL_DOCUMENT_NUMBER, c.documentNumber, "#F1E8D9"),
         row(t.LABEL_DOCUMENT_ISSUE_DATE, c.documentIssueDate, "#ffffff"),
         row(t.LABEL_DOCUMENT_EXPIRY_DATE, c.documentExpiryDate, "#F1E8D9"),
@@ -278,14 +294,14 @@ export const adminEmailContent = (
   const jelentkezoSection = section(
     t.EVENT_SIGNUP_SECTION_APPLICANT,
     [
-      row(t.LABEL_NAME, `${lastName} ${firstName}`, "#F1E8D9"),
+      row(t.LABEL_NAME, t.FULL_NAME(lastName, firstName), "#F1E8D9"),
       row(
         t.LABEL_EMAIL,
         `<a href="mailto:${userEmail}" style="color:#377F76;text-decoration:none;">${userEmail}</a>`,
         "#ffffff"
       ),
       row(t.LABEL_PHONE, telephone, "#F1E8D9"),
-      row(t.LABEL_BILLING_COUNTRY, billingCountry, "#ffffff"),
+      row(t.LABEL_BILLING_COUNTRY, countryName(billingCountry), "#ffffff"),
       row(t.LABEL_BILLING_ADDRESS, billingAddress || undefined, "#F1E8D9"),
     ].join("")
   );
@@ -306,10 +322,10 @@ export const adminEmailContent = (
   const utazasiSection = section(
     t.EVENT_SIGNUP_SECTION_TRAVEL_DATA,
     [
-      row(t.LABEL_BIRTH_COUNTRY, birthCountry, "#F1E8D9"),
+      row(t.LABEL_BIRTH_COUNTRY, countryName(birthCountry), "#F1E8D9"),
       row(t.LABEL_BIRTH_PLACE, birthPlace, "#ffffff"),
       row(t.LABEL_BIRTH_DATE, birthDate, "#F1E8D9"),
-      row(t.LABEL_DOCUMENT_TYPE, documentType, "#ffffff"),
+      row(t.LABEL_DOCUMENT_TYPE, documentTypeName(documentType), "#ffffff"),
       row(t.LABEL_DOCUMENT_NUMBER, documentNumber, "#F1E8D9"),
       row(t.LABEL_DOCUMENT_ISSUE_DATE, documentIssueDate, "#ffffff"),
       row(t.LABEL_DOCUMENT_EXPIRY_DATE, documentExpiryDate, "#F1E8D9"),

@@ -74,6 +74,7 @@
       margin: 0;
       padding: 1.6rem 2rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       border-bottom: 1px solid colors.$gy-v-light-green;
     }
@@ -176,4 +177,12 @@
   .search {
     padding: 4rem;
   }
+}
+
+// Under a price with a euro estimate, on the tour page and in the signup dialog
+.euro-price-note {
+  display: block;
+  width: 100%;
+  font-size: 1.4rem;
+  line-height: 1.4;
 }

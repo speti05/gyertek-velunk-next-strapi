@@ -114,6 +114,7 @@ Two scripts move articles, blogs and events (with their blocks and media) from
 your local Strapi into another environment. They are meant for filling a fresh
 or half-empty prod with template/testing content — **not** for a regular
 content sync: prod is the source of truth once real editing starts there.
+For the opposite direction (prod to local) see section 10.
 
 Nothing is ever deleted on the target. Entries are upserted **by slug**, so
 event signups, contact requests, newsletter signups and users on the target are
@@ -382,3 +383,87 @@ upgrading Node on the VPS itself changes nothing.
    docker compose exec client node -v
    docker image prune -f      # optional: drop the old image layers
    ```
+
+## 10. Pulling prod content into your local Strapi
+
+Use this to work on real content locally, e.g. to translate it. Prod runs Postgres and
+local runs SQLite, so a `pg_dump` file (section 7) cannot be loaded locally. Use Strapi's
+own export, which works across databases.
+
+**The import replaces the content of your local database.** Local admin accounts survive;
+local users, signups and contact requests are deleted.
+
+### 10.1 Export on the VPS
+
+The export leaves out personal data (users, signups, contact requests, newsletter
+addresses). It changes no content, and the site stays up while it runs.
+
+```bash
+ssh user@VPS_IP
+cd /opt/gyertek-velunk
+docker compose exec strapi yarn strapi export --no-encrypt \
+  --exclude-content-types api::event-signup.event-signup,api::contact-request.contact-request,api::newsletter-signup.newsletter-signup,plugin::users-permissions.user,admin::session \
+  -f /tmp/prod-export
+docker compose cp strapi:/tmp/prod-export.tar.gz ./prod-export.tar.gz
+docker compose exec strapi rm /tmp/prod-export.tar.gz
+```
+
+If Strapi answers `unknown option '--exclude-content-types'`, the image on the VPS is older
+than the repo: redeploy first (section 1).
+
+### 10.2 Download and import locally
+
+Stop the local Strapi first. From the repo root, in PowerShell:
+
+```powershell
+scp user@VPS_IP:/opt/gyertek-velunk/prod-export.tar.gz server/.tmp/
+cd server
+Copy-Item .tmp/data.db .tmp/data.before-import.db
+yarn strapi import -f .tmp/prod-export.tar.gz --force --exclude files
+tar -xzf .tmp/prod-export.tar.gz -C public/uploads --strip-components=2 assets/uploads
+```
+
+`server/.tmp/` is gitignored. Keep the archive there: the repo is public, and `exports/`
+and the repo root are not ignored.
+
+`--exclude files` imports the media records only; the `tar` line then adds the files next
+to the ones you already have. To undo the import, stop Strapi and copy
+`data.before-import.db` back over `data.db`.
+
+Finally, delete the archive on the VPS: `rm /opt/gyertek-velunk/prod-export.tar.gz`.
+
+### 10.3 Do not import a local export back into the live site
+
+`strapi import --force` empties the target before loading the archive. On the live site
+that deletes every user, event signup, contact request and newsletter address that is not
+in the archive. With the filtered export above, that is all of them. Excluding those types
+from the import does not help either: events get new internal ids, so existing signups
+lose their tour.
+
+To send translations to the live site, use 10.4.
+
+### 10.4 Upload translations to the live site
+
+Uploads only the translated title, description, slug and blocks of articles, blogs and
+events. The Hungarian text, dates, prices, signups and users on the target are not touched,
+and nothing is deleted. Entries are matched by `documentId`, so the local database must come
+from a prod export (10.1).
+
+Back up prod first (section 7.1) and set up the API token (section 5.2). Then:
+
+```bash
+cd server
+yarn export:content --locale en      # writes exports/content-export-en.json
+cd ..
+node scripts/import-content.mjs --file exports/content-export-en.json --target https://admin.gyertekvelunk.eu
+```
+
+This is a dry run. Check the `create` / `update` / `skip` list, then repeat the last command
+with `--apply`. Translations are published immediately. An `update` overwrites the
+translation on the target, including edits made there since the export.
+
+`skip` means the target has no such entry; the script then exits with code 1, but every other
+entry is still uploaded.
+
+In the texts, link to other pages of the site with a relative address, e.g.
+`[Day 1](/en/reports/some-slug)`. It then works both locally and on the live site.

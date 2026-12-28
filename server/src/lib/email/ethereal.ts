@@ -6,6 +6,9 @@
  *
  * With ETHEREAL_USER / ETHEREAL_PASS set, every run uses that fixed account; without them
  * mailer.ts creates a throwaway one on each start (its login is only in the console log).
+ *
+ * The account expires now and then: sending then fails with "535 Authentication failed", and
+ * so does registration. Create a new one on ethereal.email and update server/.env.
  */
 export const ETHEREAL_HOST = "smtp.ethereal.email";
 export const ETHEREAL_PORT = 587; // STARTTLS

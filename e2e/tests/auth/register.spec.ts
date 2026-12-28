@@ -1,18 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getTexts } from "@client/i18n/texts";
 import { getStrapiTexts } from "@server/i18n/get-strapi-texts";
+import { SYSTEM_EMAIL_ENGLISH_BELOW_NOTE, SYSTEM_EMAIL_SUBJECT_BILINGUAL } from "@server/i18n/texts-strapi";
 import {
   AUTH_PATHS,
   confirmationLinkOf,
   createConfirmedUser,
   createUnconfirmedUser,
+  forgotPasswordForm,
   logIn,
   newUser,
   registerForm,
+  resetLinkOf,
   waitForConfirmationMail,
+  waitForResetMail,
   type TestUser,
 } from "../../support/auth";
 import { docScreenshot, useCase } from "../../support/docs";
-import type { OutboxMail } from "../../support/outbox";
+import { waitForMail, type OutboxMail } from "../../support/outbox";
 import { STRAPI_URL } from "../../support/servers";
 import { hu, openPage } from "../../support/site";
 
@@ -161,5 +166,65 @@ test.describe("Regisztráció", () => {
     await expect(page).toHaveURL(new RegExp(`${AUTH_PATHS.confirmEmail}\\?error=invalid$`));
     await expect(page.getByText(hu.MESSAGES.confirmEmailFailed)).toBeVisible();
     await docScreenshot(page.locator(".auth-page__card"), "UC-REG-05-invalid-link");
+  });
+
+  test("Regisztráció az angol oldalon", useCase("UC-REG-06"), async ({ page }) => {
+    const en = getTexts("en");
+    const user = newUser("angol");
+    await openPage(page, "/en/register");
+    const form = registerForm(page, en);
+
+    await expect(form.card.getByRole("link", { name: en.AUTH_TERMS_LINK_LABEL })).toHaveAttribute("href", `/en${en.TERMS_LINK}`);
+    await form.email.fill(user.email);
+    await form.password.fill(user.password);
+    await form.passwordConfirmation.fill(user.password);
+    await form.terms.check();
+    await form.submit.click();
+    await expect(form.alert(en.MESSAGES.registrationEmailSent)).toBeVisible();
+
+    // One bilingual e-mail: Hungarian first, with a note on top about the English half
+    const mail = await waitForConfirmationMail(user.email);
+    expect(mail.subject).toContain(SYSTEM_EMAIL_SUBJECT_BILINGUAL.emailConfirmation);
+    const mailPage = await openMail(page, mail);
+    await expect(mailPage.getByText(SYSTEM_EMAIL_ENGLISH_BELOW_NOTE)).toBeVisible();
+
+    // Each half links to its own language: the Hungarian one carries no locale
+    const enMailTexts = getStrapiTexts("en");
+    const link = confirmationLinkOf(mail)!;
+    await expect(mailPage.getByRole("link", { name: mailTexts.EMAIL_CONFIRMATION_BUTTON_LABEL }).first()).toHaveAttribute("href", link);
+    expect(link).not.toContain("locale=");
+    await expect(mailPage.getByRole("link", { name: link, exact: true })).toHaveAttribute("href", link);
+
+    const enLink = `${link}&locale=en`;
+    await expect(mailPage.getByRole("link", { name: enLink, exact: true })).toHaveAttribute("href", enLink);
+    await mailPage.getByRole("link", { name: enMailTexts.EMAIL_CONFIRMATION_BUTTON_LABEL }).first().click();
+    await expect(mailPage).toHaveURL(new RegExp(`/en${AUTH_PATHS.confirmEmail}$`));
+    await expect(mailPage.getByText(en.MESSAGES.confirmEmailSuccess)).toBeVisible();
+
+    // A used link reports the problem in the language of the half it is in
+    await mailPage.goto(enLink);
+    await expect(mailPage).toHaveURL(new RegExp(`/en${AUTH_PATHS.confirmEmail}\\?error=invalid$`));
+    await mailPage.close();
+
+    // The newsletter confirmation that comes with the registration is in English
+    await waitForMail(
+      (sent) => sent.to.includes(user.email) && sent.subject === enMailTexts.NEWSLETTER_SIGNUP_USER_MAIL_SUBJECT
+    );
+
+    // The password reset e-mail works the same way
+    await openPage(page, "/en/forgot-password");
+    const forgot = forgotPasswordForm(page, en);
+    await forgot.email.fill(user.email);
+    await forgot.submit.click();
+    const resetMail = await waitForResetMail(user.email);
+    expect(resetMail.subject).toContain(SYSTEM_EMAIL_SUBJECT_BILINGUAL.forgotPassword);
+    const resetLink = resetLinkOf(resetMail)!;
+    expect(resetLink).not.toContain("locale=");
+    const resetPage = await openMail(page, resetMail);
+    await expect(resetPage.getByRole("link", { name: mailTexts.RESET_PASSWORD_BUTTON_LABEL }).first()).toHaveAttribute("href", resetLink);
+    await resetPage.getByRole("link", { name: enMailTexts.RESET_PASSWORD_BUTTON_LABEL }).first().click();
+    await expect(resetPage).toHaveURL(new RegExp(`/en${AUTH_PATHS.resetPassword}\\?code=[0-9a-f]+$`));
+    await expect(resetPage.getByRole("heading", { name: en.AUTH_RESET_PASSWORD_TITLE })).toBeVisible();
+    await resetPage.close();
   });
 });

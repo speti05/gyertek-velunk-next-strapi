@@ -9,6 +9,7 @@
  * Deliberately not overridden:
  *   SITE_NAME / EMAIL_DEFAULT_FROM_NAME - a brand name, identical in every language.
  *   SYSTEM_EMAIL_SUBJECT_BILINGUAL      - already carries both languages by design.
+ *   SYSTEM_EMAIL_ENGLISH_BELOW_NOTE     - English in every language, it addresses English readers.
  */
 
 // E-mail header banner titles
@@ -23,11 +24,14 @@ export const SYSTEM_EMAIL_SUBJECT = {
 };
 
 // E-mail layout
+export const EMAIL_HTML_LANG = "en";
 export const EMAIL_FOOTER_RIGHTS = "All rights reserved.";
 export const EMAIL_GREETING = (name: string) => `Dear ${name},`;
 export const EMAIL_SIGNATURE_CLOSING = "Kind regards,";
 export const EMAIL_SIGNATURE_TEAM = (organizationName: string) => `The ${organizationName} team`;
 export const EMAIL_FALLBACK_LINK_LABEL = "If the button does not work, copy this link:";
+
+export const FULL_NAME = (lastName: string, firstName: string) => `${firstName} ${lastName}`;
 
 // Shared field labels
 export const LABEL_NAME = "Name";
@@ -97,7 +101,10 @@ export const EVENT_SIGNUP_CONTRACT_NAME_ACCUSATIVE = "travel contract";
 export const EVENT_SIGNUP_USER_SEE_YOU = "See you soon! ⛰️";
 
 // Event signup — bank transfer details
-export const CURRENCY_FALLBACK = "currency";
+export const CURRENCY = "HUF";
+export const THOUSANDS_SEPARATOR = ",";
+export const TRANSFER_EURO_NOTE =
+  "The euro amount is approximate and for information only. Payment is in Hungarian forints (HUF).";
 export const TRANSFER_SECTION_TITLE = "Bank transfer details";
 export const TRANSFER_AMOUNT_LABEL = "Amount due:";
 export const TRANSFER_BENEFICIARY_LABEL = "Beneficiary:";
@@ -136,6 +143,11 @@ export const LABEL_BIRTH_COUNTRY = "Country of birth";
 export const LABEL_BIRTH_PLACE = "Place of birth";
 export const LABEL_BIRTH_DATE = "Date of birth";
 export const LABEL_DOCUMENT_TYPE = "Document type";
+export const DOCUMENT_TYPE_NAMES = {
+  passport: "Passport",
+  id_card: "ID card",
+  student_card: "Student card",
+};
 export const LABEL_DOCUMENT_NUMBER = "Document number";
 export const LABEL_DOCUMENT_ISSUE_DATE = "Date of issue";
 export const LABEL_DOCUMENT_EXPIRY_DATE = "Expiry date";

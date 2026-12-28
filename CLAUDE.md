@@ -102,6 +102,8 @@ Need a colour that does not exist yet? Add a token to `_colors.scss` — do not 
 - **Components** (in `src/components/`): `blocks`, `elements`, `layout` — shared Strapi component schemas used across content types.
 - **Database**: SQLite in development (`.tmp/data.db`); configurable for MySQL/PostgreSQL via environment variables.
 - **Email**: Nodemailer (Gmail SMTP by default), configured in `server/config/`. In development (`NODE_ENV=development`, also the e2e runs) every e-mail goes to the Ethereal account in `ETHEREAL_USER` / `ETHEREAL_PASS` instead (`src/lib/email/ethereal.ts`).
+- **E-mail language**: visitors get their e-mails in the language of the site they used, but the notifications sent to `ADMIN_EMAIL` are **never translated**, always Hungarian (`getAdminTexts()` in `src/i18n/get-strapi-texts.ts`).
+- **Order of names**: family name first in Hungarian only, given name first in every other language, for displayed names and name inputs alike. Use the helpers listed in `docs/LOCALIZATION.md` ("Order of names"), never join the two by hand.
 - **Plugins**: `@strapi/plugin-users-permissions`, `@offset-dev/strapi-calendar`.
 
 ### Environment Files

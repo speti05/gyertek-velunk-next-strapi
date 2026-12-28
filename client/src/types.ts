@@ -1,3 +1,5 @@
+import type { Localization } from "@/context/page-alternates-context";
+
 export interface LinkProps {
   id: number;
   text: string;
@@ -83,6 +85,8 @@ interface BaseBlogProps {
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
+  /** The entry in the other languages - only loaded for a detail page (getContentBySlug) */
+  localizations?: Localization[];
 }
 
 export interface ArticleProps extends BaseBlogProps {

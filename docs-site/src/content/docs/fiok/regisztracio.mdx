@@ -3,7 +3,7 @@ title: Regisztráció
 description: Hogyan hozhatsz létre fiókot a Gyertek Velünk oldalon, hogyan erősítheted meg az e-mail címedet, és mit tehetsz, ha valami nem sikerül.
 sidebar:
   order: 1
-usecases: [UC-REG-01, UC-REG-02, UC-REG-03, UC-REG-04, UC-REG-05]
+usecases: [UC-REG-01, UC-REG-02, UC-REG-03, UC-REG-04, UC-REG-05, UC-REG-06]
 ---
 import TestCoverage from "../../../components/TestCoverage.astro";
 import Screenshot from "../../../components/Screenshot.astro";
@@ -44,7 +44,7 @@ Ha még nem fogadtad el őket, a **Regisztráció** gomb a sütibeállításokat
 ### Az e-mail cím megerősítése
 
 A fiókod csak az e-mail címed megerősítése után használható. Néhány percen belül levelet
-kapsz **Regisztráció - Email megerősítése** tárggyal. Kattints a levélben az
+kapsz **Email cím megerősítése / Email address confirmation** tárggyal. Kattints a levélben az
 **Email cím megerősítése** gombra (ha a gomb nem működik, másold a böngészőbe a levél alján
 található linket).
 
@@ -118,3 +118,11 @@ regisztrálj újra ugyanazzal a címmel, és kérj új megerősítő levelet
 ([lásd fent](#már-regisztráltál-de-nem-erősítetted-meg-a-címedet)).
 
 <Screenshot name="UC-REG-05-invalid-link" alt="Sikertelen e-mail megerősítés üzenete" />
+
+## Regisztráció az angol oldalon
+
+<TestCoverage id="UC-REG-06" />
+
+Az angol oldalon ugyanígy regisztrálhatsz. A megerősítő és a jelszó-visszaállító levél
+kétnyelvű: elöl a magyar, alatta az angol szöveg áll. A magyar rész linkjei a magyar, az angol
+részé az angol oldalra visznek.

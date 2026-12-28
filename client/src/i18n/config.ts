@@ -172,8 +172,8 @@ export function toPublicPath(href: string, locale: Locale): string {
  *
  * Content slugs are carried over unchanged, which is only correct for routes that have
  * no slug (`/turaink`, `/login`, `/`). An entry's slug is stored per locale in Strapi
- * and cannot be derived here, so a page showing one entry must pass the translated href
- * to <LanguageSwitcher alternates={...}> - see getLocalizedSlugs() in data/loaders.
+ * and cannot be derived here, so a page showing one entry must render
+ * <SetPageAlternates> (context/page-alternates-context.tsx) with its localizations.
  */
 export function switchLocalePath(pathname: string, target: Locale): string {
   const current = localeFromPathname(pathname);

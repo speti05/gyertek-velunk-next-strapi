@@ -1,5 +1,7 @@
 import type { Core } from "@strapi/strapi";
 import type { StrapiContext } from "../types/strapi-context";
+import { getLocalizedClientUrl } from "../config/client-url";
+import { DEFAULT_LOCALE, toLocale } from "../../i18n/get-strapi-texts";
 
 // The users-permissions auth controller actions this file wraps.
 type AuthAction = (ctx: StrapiContext) => Promise<void>;
@@ -141,15 +143,22 @@ export function applyAuthOverrides(strapi: Core.Strapi) {
   };
 
   auth.emailConfirmation = async (ctx: StrapiContext) => {
+    // The link in the English half of the e-mail carries it (email-address-confirmation-template.ts)
+    const { locale: localeParam } = ctx.query as { locale?: unknown };
+    const locale = toLocale(typeof localeParam === "string" ? localeParam : null);
+    const localizedUrl =
+      locale === DEFAULT_LOCALE ? null : getLocalizedClientUrl("/confirm-email", locale);
+
     try {
       await originalEmailConfirmation(ctx);
+      if (localizedUrl) ctx.redirect(localizedUrl);
     } catch {
       const pluginStore = strapi.store({ type: "plugin", name: "users-permissions" });
       const settings = (await pluginStore.get({ key: "advanced" })) as Record<
         string,
         string
       > | null;
-      const redirectUrl = settings?.email_confirmation_redirection;
+      const redirectUrl = localizedUrl ?? settings?.email_confirmation_redirection;
 
       if (redirectUrl) {
         ctx.redirect(`${redirectUrl}?error=invalid`);

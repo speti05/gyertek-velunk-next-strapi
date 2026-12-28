@@ -14,8 +14,8 @@ import { DEFAULT_LOCALE, isLocale, toPublicPath, type Locale } from "@/i18n/conf
  */
 export const getRequestLocale = cache(async (): Promise<Locale> => {
   try {
-    const value = (await headers()).get("x-locale");
-    return isLocale(value ?? undefined) ? (value as Locale) : DEFAULT_LOCALE;
+    const value = (await headers()).get("x-locale") ?? undefined;
+    return isLocale(value) ? value : DEFAULT_LOCALE;
   } catch {
     return DEFAULT_LOCALE;
   }
@@ -29,6 +29,16 @@ export const getRequestLocale = cache(async (): Promise<Locale> => {
  */
 export async function localeQuery(): Promise<{ locale: Locale }> {
   return { locale: await getRequestLocale() };
+}
+
+/**
+ * Tells Strapi which language the visitor is on, so the confirmation e-mails and
+ * the API error messages it produces come back in that language. Strapi reads it in
+ * readRequestLocale() (server/src/i18n/get-strapi-texts.ts) and falls back to Hungarian
+ * when the header is absent.
+ */
+export async function localeHeader(): Promise<{ "x-locale": Locale }> {
+  return { "x-locale": await getRequestLocale() };
 }
 
 /**

@@ -4,9 +4,12 @@ import { useLocale, useTexts } from "@/context/locale-context";
 
 import type { EventSignupEntry } from "@/data/loaders";
 import CustomAccordion from "@/components/custom-ui-components/custom-accordion/custom-accordion";
+import { getDocumentTypeName } from "@/utils/document-types";
+import { getCountryName } from "@/utils/european-countries";
 import { formatDate } from "@/utils/format-date";
+import { formatFullName, nameFieldOrder } from "@/utils/format-name";
 import { parsePrice } from "@/utils/format-price";
-import { Price } from "@/components/Price";
+import { EuroPriceNote, Price } from "@/components/Price";
 
 interface SignupDetailsToggleProps {
   signup: EventSignupEntry;
@@ -51,7 +54,8 @@ function DetailRow({
 }
 
 export function SignupDetailsToggle({ signup }: SignupDetailsToggleProps) {
-  const { PROFILE_SIGNUP_DETAILS_SHOW, FORM_LABELS, SIGNUP_STEP_BILLING, SIGNUP_STEP_TRAVEL, SIGNUP_STEP_COMPANIONS, SIGNUP_TRAVEL_BIRTH_COUNTRY, SIGNUP_TRAVEL_BIRTH_PLACE, SIGNUP_TRAVEL_BIRTH_DATE, SIGNUP_TRAVEL_DOCUMENT_TYPE, SIGNUP_TRAVEL_DOCUMENT_NUMBER, SIGNUP_TRAVEL_DOCUMENT_ISSUE_DATE, SIGNUP_TRAVEL_DOCUMENT_EXPIRY_DATE, SIGNUP_TRAVEL_ALLERGIES, SIGNUP_TRAVEL_FB_LINK, SIGNUP_SUMMARY_NOTES, SIGNUP_BILLING_WANT_INVOICE, SIGNUP_BILLING_COMPANY_NAME, SIGNUP_BILLING_TAX_NUMBER, SIGNUP_COMPANION_TITLE, SIGNUP_SUMMARY_TOTAL_PRICE, SIGNUP_CONFIRM_YES, CURRENCY } = useTexts();
+  const texts = useTexts();
+  const { PROFILE_SIGNUP_DETAILS_SHOW, FORM_LABELS, SIGNUP_STEP_BILLING, SIGNUP_STEP_TRAVEL, SIGNUP_STEP_COMPANIONS, SIGNUP_TRAVEL_BIRTH_COUNTRY, SIGNUP_TRAVEL_BIRTH_PLACE, SIGNUP_TRAVEL_BIRTH_DATE, SIGNUP_TRAVEL_DOCUMENT_TYPE, SIGNUP_TRAVEL_DOCUMENT_NUMBER, SIGNUP_TRAVEL_DOCUMENT_ISSUE_DATE, SIGNUP_TRAVEL_DOCUMENT_EXPIRY_DATE, SIGNUP_TRAVEL_ALLERGIES, SIGNUP_TRAVEL_FB_LINK, SIGNUP_SUMMARY_NOTES, SIGNUP_BILLING_WANT_INVOICE, SIGNUP_BILLING_COMPANY_NAME, SIGNUP_BILLING_TAX_NUMBER, SIGNUP_COMPANION_TITLE, SIGNUP_SUMMARY_TOTAL_PRICE, SIGNUP_CONFIRM_YES, CURRENCY } = texts;
   const locale = useLocale();
   const totalPrice = signup.event?.price
     ? parsePrice(signup.event.price) *
@@ -65,10 +69,11 @@ export function SignupDetailsToggle({ signup }: SignupDetailsToggleProps) {
           <section className="profile-details__section">
             <h4 className="profile-details__section-title">{SIGNUP_STEP_BILLING}</h4>
             <dl className="profile-details__grid">
-              <DetailRow label={FORM_LABELS.lastName} value={signup.lastName} />
-              <DetailRow label={FORM_LABELS.firstName} value={signup.firstName} />
+              {nameFieldOrder(locale).map((field) => (
+                <DetailRow key={field} label={FORM_LABELS[field]} value={signup[field]} />
+              ))}
               <DetailRow label={FORM_LABELS.telephone} value={signup.telephone} />
-              <DetailRow label={FORM_LABELS.country} value={signup.billingCountry} />
+              <DetailRow label={FORM_LABELS.country} value={getCountryName(signup.billingCountry, locale)} />
               <DetailRow label={FORM_LABELS.city} value={signup.billingCity} />
               <DetailRow label={FORM_LABELS.zip} value={signup.billingZip} />
               <DetailRow label={FORM_LABELS.street} value={signup.billingStreet} />
@@ -86,13 +91,13 @@ export function SignupDetailsToggle({ signup }: SignupDetailsToggleProps) {
           <section className="profile-details__section">
             <h4 className="profile-details__section-title">{SIGNUP_STEP_TRAVEL}</h4>
             <dl className="profile-details__grid">
-              <DetailRow label={SIGNUP_TRAVEL_BIRTH_COUNTRY} value={signup.birthCountry} />
+              <DetailRow label={SIGNUP_TRAVEL_BIRTH_COUNTRY} value={getCountryName(signup.birthCountry, locale)} />
               <DetailRow label={SIGNUP_TRAVEL_BIRTH_PLACE} value={signup.birthPlace} />
               <DetailRow
                 label={SIGNUP_TRAVEL_BIRTH_DATE}
                 value={signup.birthDate ? formatDate(signup.birthDate, locale) : null}
               />
-              <DetailRow label={SIGNUP_TRAVEL_DOCUMENT_TYPE} value={signup.documentType} />
+              <DetailRow label={SIGNUP_TRAVEL_DOCUMENT_TYPE} value={getDocumentTypeName(signup.documentType, texts)} />
               <DetailRow label={SIGNUP_TRAVEL_DOCUMENT_NUMBER} value={signup.documentNumber} />
               <DetailRow
                 label={SIGNUP_TRAVEL_DOCUMENT_ISSUE_DATE}
@@ -128,17 +133,23 @@ export function SignupDetailsToggle({ signup }: SignupDetailsToggleProps) {
                   </h5>
                   <dl className="profile-details__grid">
                     <DetailRow
-                      label={`${FORM_LABELS.lastName} / ${FORM_LABELS.firstName}`}
-                      value={`${companion.lastName} ${companion.firstName}`}
+                      label={nameFieldOrder(locale).map((field) => FORM_LABELS[field]).join(" / ")}
+                      value={formatFullName(companion, locale)}
                     />
                     <DetailRow label={FORM_LABELS.telephone} value={companion.phone} />
-                    <DetailRow label={SIGNUP_TRAVEL_BIRTH_COUNTRY} value={companion.birthCountry} />
+                    <DetailRow
+                      label={SIGNUP_TRAVEL_BIRTH_COUNTRY}
+                      value={getCountryName(companion.birthCountry, locale)}
+                    />
                     <DetailRow label={SIGNUP_TRAVEL_BIRTH_PLACE} value={companion.birthPlace} />
                     <DetailRow
                       label={SIGNUP_TRAVEL_BIRTH_DATE}
                       value={companion.birthDate ? formatDate(companion.birthDate, locale) : null}
                     />
-                    <DetailRow label={SIGNUP_TRAVEL_DOCUMENT_TYPE} value={companion.documentType} />
+                    <DetailRow
+                      label={SIGNUP_TRAVEL_DOCUMENT_TYPE}
+                      value={getDocumentTypeName(companion.documentType, texts)}
+                    />
                     <DetailRow
                       label={SIGNUP_TRAVEL_DOCUMENT_NUMBER}
                       value={companion.documentNumber}
@@ -191,6 +202,7 @@ export function SignupDetailsToggle({ signup }: SignupDetailsToggleProps) {
                 amount={totalPrice}
                 currency={CURRENCY}
               />
+              <EuroPriceNote />
             </div>
           )}
         </div>

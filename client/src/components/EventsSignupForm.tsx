@@ -5,7 +5,7 @@ import { useLocale, useLocalizedPath, useTexts } from "@/context/locale-context"
 import { useActionState, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { formatDate } from "@/utils/format-date";
-import { Price } from "@/components/Price";
+import { EuroPriceNote, Price } from "@/components/Price";
 import { StrapiImage } from "@/components/StrapiImage";
 import { eventsSubscribeAction } from "@/data/actions";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
@@ -194,6 +194,7 @@ function EventSignupFormInner({
               <dt>{FORM_LABELS.price}</dt>
               <dd>
                 <Price amount={price} currency={CURRENCY} />
+                <EuroPriceNote />
               </dd>
             </div>
           )}
