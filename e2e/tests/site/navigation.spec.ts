@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { getTexts } from "@client/i18n/texts";
 import { BLOG_PATHS, MAIN_BLOG_POST, MAIN_REPORT, PAGED_BLOG_POSTS, REPORT_PATHS } from "../../support/articles";
 import { docScreenshot, useCase } from "../../support/docs";
-import { hu, openPage } from "../../support/site";
+import { hu, openPage, waitForRecaptcha } from "../../support/site";
 import { OPEN_TOUR, TOUR_PATHS } from "../../support/tours";
 
 // Docs: docs-site/src/content/docs/oldal/navigacio.mdx
@@ -160,8 +160,10 @@ test.describe("Főoldal és navigáció", () => {
     }
 
     // The same for a content page; the terms have no English version in the test databases, so
-    // they lead to the home page
-    await openPage(page, "/rolunk");
+    // they lead to the home page. Not openPage() here: the header is usable before the content
+    // has loaded, and a language picked that early has to lead to the right page too
+    await page.goto("/rolunk", { waitUntil: "domcontentloaded" });
+    await waitForRecaptcha(page);
     await switchTo("en");
     await expectPage("/en/about-us");
     await openPage(page, hu.TERMS_LINK);

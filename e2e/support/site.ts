@@ -26,6 +26,14 @@ export async function waitForRecaptcha(page: Page) {
 }
 
 /**
+ * React parks streamed content in a hidden container (`<div hidden id="S:0">`) and swaps it in
+ * a moment later. Until then a locator may find an element there as well as in the page.
+ */
+async function waitForStreamedContent(page: Page) {
+  await page.locator('div[hidden][id^="S:"]').first().waitFor({ state: "detached" });
+}
+
+/**
  * Opens a page of the site, ready for the forms to be used. It waits for the DOM rather than
  * the `load` event: on the dev server `load` can take long (images, fonts, lazy chunks), and
  * what the tests need is hydration - signalled by the reCAPTCHA flag (cookies are accepted by
@@ -34,6 +42,7 @@ export async function waitForRecaptcha(page: Page) {
 export async function openPage(page: Page, url: string) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await waitForRecaptcha(page);
+  await waitForStreamedContent(page);
 }
 
 /**
@@ -43,6 +52,7 @@ export async function openPage(page: Page, url: string) {
 export async function reloadPage(page: Page) {
   await page.reload({ waitUntil: "domcontentloaded" });
   await waitForRecaptcha(page);
+  await waitForStreamedContent(page);
 }
 
 /** A unique, undeliverable address so reruns never hit the unique-email constraint. */

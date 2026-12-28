@@ -28,9 +28,28 @@ export function PageAlternatesProvider({ children }: Readonly<{ children: React.
   );
 }
 
-/** Null on pages that show no single entry - switchLocalePath() is enough there. */
+/**
+ * Null on pages that show no single entry - switchLocalePath() is enough there - and on an
+ * entry's page (isEntryPath()) until its content has loaded and hydrated, which happens after
+ * the header is already clickable (app/[locale]/loading.tsx is a Suspense boundary).
+ */
 export function usePageAlternates(): PageAlternates | null {
   return useContext(AlternatesContext);
+}
+
+/**
+ * For the error pages: tells the language switcher that no translations are coming, so it
+ * does not wait for them on the URL of an entry that does not exist. Renders nothing.
+ */
+export function SetNoPageAlternates() {
+  const setAlternates = useContext(SetAlternatesContext);
+
+  useEffect(() => {
+    setAlternates({});
+    return () => setAlternates(null);
+  }, [setAlternates]);
+
+  return null;
 }
 
 interface SetPageAlternatesProps {

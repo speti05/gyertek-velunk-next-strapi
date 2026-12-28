@@ -89,6 +89,10 @@ header reads the hrefs from that context, and falls back to `switchLocalePath()`
 page that sets none. **A new detail page has to render it too**, or switching there leads to
 a 404.
 
+The header is clickable before the page's content has loaded and hydrated, so on the URL of
+an entry (`isEntryPath()`) a language picked too early is remembered, and the switch happens
+once the hrefs arrive. The error pages render `<SetNoPageAlternates>`, so nothing waits there.
+
 An entry with no translation (or a disabled one) leads to the list of its section, a content
 page to the home page.
 

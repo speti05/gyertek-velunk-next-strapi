@@ -166,6 +166,20 @@ export function toPublicPath(href: string, locale: Locale): string {
   return joinPath(locale, toPublicSegments(splitPathname(pathPart), locale)) + suffix;
 }
 
+const ROUTES: ReadonlySet<string> = new Set(Object.values(Route));
+const ENTRY_SECTIONS: ReadonlySet<string> = new Set([Route.Tours, Route.Reports, Route.Blog]);
+
+/**
+ * Whether a public URL is that of a single Strapi entry: `/turaink/<slug>` and the like, or a
+ * content page (`/<slug>`). switchLocalePath() is not enough for these, see there.
+ */
+export function isEntryPath(pathname: string): boolean {
+  const segments = toPhysicalSegments(stripLocale(pathname), localeFromPathname(pathname));
+  if (segments.length === 0) return false;
+  const section = `/${segments[0]}`;
+  return segments.length === 1 ? !ROUTES.has(section) : ENTRY_SECTIONS.has(section);
+}
+
 /**
  * Rewrites the URL the visitor is currently on into another locale, translating the
  * section segment on the way.

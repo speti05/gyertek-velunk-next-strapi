@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { LOCALES, switchLocalePath, type Locale } from "@/i18n/config";
+import { LOCALES, isEntryPath, switchLocalePath, type Locale } from "@/i18n/config";
 import { useLocale, useTexts } from "@/context/locale-context";
 import { usePageAlternates } from "@/context/page-alternates-context";
 import CustomIcon from "../custom-ui-components/custom-icon/custom-icon";
@@ -35,16 +35,42 @@ export function LanguageSwitcher({
   // Set by the pages that show one Strapi entry (<SetPageAlternates>); elsewhere the current
   // path is reused with only its section translated
   const alternates = usePageAlternates();
-  const hrefFor = (locale: Locale) => alternates?.[locale] ?? switchLocalePath(pathname, locale);
+  // A language picked before the page has told its alternates, and the page it was picked on
+  const pending = useRef<{ locale: Locale; pathname: string } | null>(null);
+
+  const switchTo = useCallback(
+    (locale: Locale) => {
+      // A full navigation rather than a soft push: the locale changes the whole tree,
+      // including the <html lang> attribute rendered by the layout.
+      router.push(alternates?.[locale] ?? switchLocalePath(pathname, locale));
+      router.refresh();
+    },
+    [alternates, pathname, router]
+  );
+
+  useEffect(() => {
+    if (!pending.current) return;
+    const { locale, pathname: pickedOn } = pending.current;
+    if (pickedOn !== pathname) {
+      // The visitor has moved on to another page in the meantime
+      pending.current = null;
+    } else if (alternates) {
+      pending.current = null;
+      switchTo(locale);
+    }
+  }, [alternates, pathname, switchTo]);
 
   const select = (locale: Locale) => {
     setAnchorEl(null);
     onNavigate?.();
-    if (locale !== activeLocale) {
-      // A full navigation rather than a soft push: the locale changes the whole tree,
-      // including the <html lang> attribute rendered by the layout.
-      router.push(hrefFor(locale));
-      router.refresh();
+    if (locale === activeLocale) {
+      pending.current = null;
+    } else if (!alternates && isEntryPath(pathname)) {
+      // The header is clickable before the content is: guessing the URL now would lead to a
+      // 404, as the slug differs per language. The effect above switches once it is known.
+      pending.current = { locale, pathname };
+    } else {
+      switchTo(locale);
     }
   };
 

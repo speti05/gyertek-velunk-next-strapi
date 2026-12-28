@@ -4,6 +4,7 @@ import { useLocalizedPath, useTexts } from "@/context/locale-context";
 import Image from "next/image";
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
 import CustomLink from "@/components/custom-ui-components/custom-link/custom-link";
+import { SetNoPageAlternates } from "@/context/page-alternates-context";
 import { Route } from "@/i18n/config";
 
 interface ErrorPageProps {
@@ -17,6 +18,7 @@ export function ErrorPage({ title, description, onRetry }: Readonly<ErrorPagePro
   const localizePath = useLocalizedPath();
   return (
     <div className="error-page">
+      <SetNoPageAlternates />
       <div className="error-page__card">
         <div className="error-page__content">
           <h2 className="error-page__title">{title}</h2>
