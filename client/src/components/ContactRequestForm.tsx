@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { contactRequestAction } from "@/data/actions";
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
 import CustomRadioGroup from "@/components/custom-ui-components/custom-radio/custom-radio";
@@ -35,7 +36,7 @@ export function ContactRequestForm({ title, subtitlePrefix, subtitleSuffix, link
   ];
   const [formState, formAction] = useActionState(contactRequestAction, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
-  const handleSubmit = useRecaptchaSubmit(formRef, formAction, "contact_request");
+  const [handleSubmit, isPending] = useRecaptchaSubmit(formRef, formAction, "contact_request");
 
   const [preferredContact, setPreferredContact] = useState<"phone" | "email">("phone");
   const [formKey, setFormKey] = useState(0);
@@ -121,9 +122,7 @@ export function ContactRequestForm({ title, subtitlePrefix, subtitleSuffix, link
               <CustomAlertMessage errorMessage={formState.errorMessage} />
             )}
 
-            <CustomButton type="submit" variant="contained" size="large">
-              {CONTACT_REQUEST_SUBMIT_LABEL}
-            </CustomButton>
+            <SubmitButton text={CONTACT_REQUEST_SUBMIT_LABEL} color="primary" loading={isPending} />
           </form>
         )}
       </div>

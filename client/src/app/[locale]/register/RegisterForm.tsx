@@ -2,11 +2,10 @@
 
 import { useLocalizedPath, useTexts } from "@/context/locale-context";
 
-import { useActionState, useRef, useState, useTransition } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useRef, useState } from "react";
 import { authAction, resendEmailConfirmationAction } from "@/data/auth-actions";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
-import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
 import CustomLink from "@/components/custom-ui-components/custom-link/custom-link";
 import { useRecaptchaSubmit } from "@/hooks/use-recaptcha-submit";
@@ -16,8 +15,8 @@ import {
   MAX_PASSWORD,
 } from "@/components/custom-ui-components/custom-text-input/input-length-limits";
 import { CustomCheckbox } from "@/components/custom-ui-components/custom-checkbox/custom-checkbox";
-import { useRecaptcha, isRecaptchaConfigured } from "@/components/recaptcha-provider";
-import { useCookieConsent } from "@/context/cookie-consent-context";
+import { useRecaptchaAction } from "@/hooks/use-recaptcha-action";
+import InlineSpinner from "@/components/custom-ui-components/custom-circular-progress/inline-spinner";
 import { Route } from "@/i18n/config";
 
 const INITIAL_STATE = {
@@ -32,29 +31,11 @@ const RESEND_INITIAL_STATE = {
   successMessage: null,
 };
 
-function SubmitBtn() {
-  const { LOADING_LABEL, AUTH_REGISTER_LABEL } = useTexts();
-  const { pending } = useFormStatus();
-  return (
-    <div className="auth-page__buttons">
-      <CustomButton
-        type="submit"
-        variant="contained"
-        color="secondary"
-        size="large"
-        disabled={pending}
-      >
-        {pending ? LOADING_LABEL : AUTH_REGISTER_LABEL}
-      </CustomButton>
-    </div>
-  );
-}
-
 function RegisterFormInner() {
   const { LOADING_LABEL, AUTH_LOGIN_LABEL, AUTH_REGISTER_LABEL, AUTH_DIVIDER_LABEL, AUTH_PASSWORD_LABEL, AUTH_CONFIRM_PASSWORD_LABEL, AUTH_BACK_TO_LOGIN, AUTH_HAS_ACCOUNT_HINT, FORM_LABELS, AUTH_TERMS_ACCEPT_PREFIX, AUTH_TERMS_LINK_LABEL, AUTH_TERMS_ACCEPT_INFIX, AUTH_PRIVACY_LINK_LABEL, AUTH_TERMS_ACCEPT_SUFFIX, AUTH_TERMS_REQUIRED_ERROR, AUTH_RESEND_CONFIRMATION_PREFIX, AUTH_RESEND_CONFIRMATION_LINK, TERMS_LINK, PRIVACY_LINK } = useTexts();
   const localizePath = useLocalizedPath();
   const [formState, formAction] = useActionState(authAction, INITIAL_STATE);
-  const [resendState, resendAction, resendPending] = useActionState(
+  const [resendState, resendAction] = useActionState(
     resendEmailConfirmationAction,
     RESEND_INITIAL_STATE
   );
@@ -62,34 +43,20 @@ function RegisterFormInner() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const baseAction = useRecaptchaSubmit(formRef, formAction, "auth");
-  const { executeRecaptcha } = useRecaptcha();
-  const { openPreferences } = useCookieConsent();
-  const [, startTransition] = useTransition();
+  const [baseAction, isPending] = useRecaptchaSubmit(formRef, formAction, "auth");
+  const [resend, resendPending] = useRecaptchaAction(resendAction, "auth");
 
   // Shown when the account exists but is still unconfirmed: the email was registered earlier,
   // or the account was created just now but its confirmation email could not be sent.
   const showResendLink = !!formState?.unconfirmedEmail && !resendState?.successMessage;
 
-  async function handleResendConfirmation(e: React.MouseEvent<HTMLAnchorElement>) {
+  function handleResendConfirmation(e: React.MouseEvent<HTMLAnchorElement>) {
     e.preventDefault();
     if (!formState?.unconfirmedEmail || resendPending) return;
 
-    if (!executeRecaptcha && isRecaptchaConfigured) {
-      openPreferences();
-      return;
-    }
-
     const resendFormData = new FormData();
     resendFormData.append("email", formState.unconfirmedEmail);
-
-    if (executeRecaptcha) {
-      resendFormData.append("recaptchaToken", await executeRecaptcha("auth"));
-    }
-
-    startTransition(() => {
-      resendAction(resendFormData);
-    });
+    void resend(resendFormData);
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -156,7 +123,13 @@ function RegisterFormInner() {
                   <>
                     {AUTH_RESEND_CONFIRMATION_PREFIX}
                     <CustomLink href="#" color="inherit" onClick={handleResendConfirmation}>
-                      {resendPending ? LOADING_LABEL : AUTH_RESEND_CONFIRMATION_LINK}
+                      {resendPending ? (
+                        <>
+                          <InlineSpinner /> {LOADING_LABEL}
+                        </>
+                      ) : (
+                        AUTH_RESEND_CONFIRMATION_LINK
+                      )}
                     </CustomLink>
                   </>
                 )}
@@ -200,7 +173,9 @@ function RegisterFormInner() {
             </span>
           }
         />
-        <SubmitBtn />
+        <div className="auth-page__buttons">
+          <SubmitButton text={AUTH_REGISTER_LABEL} loading={isPending} />
+        </div>
         <div className="auth-page__divider">{AUTH_DIVIDER_LABEL}</div>
         <p className="auth-page__hint">
           {AUTH_HAS_ACCOUNT_HINT}{" "}

@@ -2,6 +2,7 @@
 
 // this color import should be the first
 import { colors } from "./colors";
+import { palette } from "../base/colors.generated";
 import { createTheme } from "@mui/material/styles";
 // registers the date picker's component keys (MuiPickersOutlinedInput, ...) on the theme
 import type {} from "@mui/x-date-pickers/themeAugmentation";
@@ -100,6 +101,13 @@ export const theme = createTheme({
           "&:active": {
             backgroundColor: colors.button.primary.active,
           },
+          // Waiting for the server (custom-button.tsx): busy, not unavailable, so it keeps
+          // its fill instead of the grey of a disabled button
+          "&.custom-button--loading": {
+            backgroundColor: colors.button.primary.main,
+            color: palette.white,
+            opacity: 0.8,
+          },
         },
         outlinedPrimary: {
           color: colors.button.primary.main,
@@ -126,6 +134,13 @@ export const theme = createTheme({
           },
           "&:active": {
             backgroundColor: colors.button.secondary.active,
+          },
+          // Waiting for the server (custom-button.tsx): busy, not unavailable, so it keeps
+          // its fill instead of the grey of a disabled button
+          "&.custom-button--loading": {
+            backgroundColor: colors.button.secondary.main,
+            color: palette.white,
+            opacity: 0.8,
           },
         },
         outlinedSecondary: {

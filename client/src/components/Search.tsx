@@ -1,6 +1,7 @@
 "use client";
 
 import { useTexts } from "@/context/locale-context";
+import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
@@ -17,6 +18,7 @@ export function Search({ placeHolder, contentCollectionType }: Readonly<SearchPr
   const searchParams = useSearchParams();
   const { replace } = useRouter();
   const pathname = usePathname();
+  const [isPending, startTransition] = useTransition();
   // Create a debounced search handler that only triggers 300ms after the user stops typing
   const handleSearch = useDebouncedCallback((term: string) => {
     // Create a new URLSearchParams instance with current params
@@ -33,13 +35,16 @@ export function Search({ placeHolder, contentCollectionType }: Readonly<SearchPr
 
     // Update the URL without triggering a page refresh
     // scroll: false prevents the page from jumping to top
-    replace(`${pathname}?${params.toString()}`, { scroll: false });
+    startTransition(() => {
+      replace(`${pathname}?${params.toString()}`, { scroll: false });
+    });
   }, 300);
 
   return (
     <div className="search">
       <CustomTextInput
         type="text"
+        loading={isPending}
         placeholder={placeHolder ?? SEARCH_PLACEHOLDER}
         // Call handleSearch whenever input value changes
         onChange={(e) => handleSearch(e.target.value)}

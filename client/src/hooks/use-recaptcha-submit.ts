@@ -1,38 +1,21 @@
-import { useCallback, useTransition, RefObject } from "react";
-import { useRecaptcha } from "@/components/recaptcha-provider";
-import { isRecaptchaConfigured } from "@/components/recaptcha-provider";
-import { useCookieConsent } from "@/context/cookie-consent-context";
+import { useCallback, RefObject } from "react";
+import { useRecaptchaAction } from "@/hooks/use-recaptcha-action";
 
+/** The onSubmit handler of a form sent through useRecaptchaAction(), and whether it is under way. */
 export function useRecaptchaSubmit(
   formRef: RefObject<HTMLFormElement | null>,
   formAction: (formData: FormData) => void,
   action = "form_submit"
-) {
-  const { executeRecaptcha } = useRecaptcha();
-  const { openPreferences } = useCookieConsent();
-  const [, startTransition] = useTransition();
+): [handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void, isPending: boolean] {
+  const [submit, isPending] = useRecaptchaAction(formAction, action);
 
-  return useCallback(
-    async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = useCallback(
+    (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      if (!formRef.current) return;
-
-      if (!executeRecaptcha && isRecaptchaConfigured) {
-        openPreferences();
-        return;
-      }
-
-      const formData = new FormData(formRef.current);
-
-      if (executeRecaptcha) {
-        const token = await executeRecaptcha(action);
-        formData.append("recaptchaToken", token);
-      }
-
-      startTransition(() => {
-        formAction(formData);
-      });
+      if (formRef.current) void submit(new FormData(formRef.current));
     },
-    [executeRecaptcha, openPreferences, formAction, formRef, action]
+    [formRef, submit]
   );
+
+  return [handleSubmit, isPending];
 }

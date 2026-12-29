@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 
 import { CalendarEvent } from "./CalendarTypes";
+import InlineSpinner from "@/components/custom-ui-components/custom-circular-progress/inline-spinner";
 import CustomLink from "@/components/custom-ui-components/custom-link/custom-link";
 import {
   CustomMenu,
@@ -268,6 +269,7 @@ export function TourCalendar({
     CALENDAR_LEGEND_UPCOMING,
     CALENDAR_LEGEND_PAST,
     CALENDAR_LEGEND_TODAY,
+    LOADING_LABEL,
   } = useTexts();
 
   const [today] = useState(() => new Date());
@@ -278,6 +280,7 @@ export function TourCalendar({
     [today.getFullYear()]: initialEvents,
   });
   const requestedYears = useRef(new Set([today.getFullYear()]));
+  const [loadingYears, setLoadingYears] = useState<number[]>([]);
 
   const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
   const [pickerYear, setPickerYear] = useState(view.year);
@@ -286,8 +289,17 @@ export function TourCalendar({
     async (year: number) => {
       if (requestedYears.current.has(year)) return;
       requestedYears.current.add(year);
-      const events = await onYearChange(year);
-      setEventsByYear((previous) => ({ ...previous, [year]: events }));
+      setLoadingYears((previous) => [...previous, year]);
+      try {
+        const events = await onYearChange(year);
+        setEventsByYear((previous) => ({ ...previous, [year]: events }));
+      } catch (error) {
+        // The server could not be reached: paging into the year again retries it
+        requestedYears.current.delete(year);
+        console.error(`Error loading the tours of ${year}:`, error);
+      } finally {
+        setLoadingYears((previous) => previous.filter((y) => y !== year));
+      }
     },
     [onYearChange]
   );
@@ -304,6 +316,8 @@ export function TourCalendar({
 
   const { year, month } = view;
   const monthName = CALENDAR_MONTH_NAMES[month];
+  // January also waits for the previous year, see goTo()
+  const isLoading = loadingYears.includes(year) || (month === 0 && loadingYears.includes(year - 1));
 
   // Tours are fetched per starting year, so a grid near New Year may need two years.
   const visibleEvents = useMemo(
@@ -352,7 +366,7 @@ export function TourCalendar({
                 <span className="tour-calendar__month">{monthName}</span>
                 <span className="tour-calendar__year">{year}</span>
               </span>
-              <ChevronIcon direction="down" />
+              {isLoading ? <InlineSpinner /> : <ChevronIcon direction="down" />}
             </button>
             <div className="tour-calendar__controls">
               <button
@@ -429,7 +443,10 @@ export function TourCalendar({
             ))}
           </div>
 
-          <div className="tour-calendar__weeks">
+          <div
+            className={classNames("tour-calendar__weeks", isLoading && "tour-calendar__weeks--loading")}
+            aria-busy={isLoading || undefined}
+          >
             {weeks.map((week) => {
               const placedEvents = placeEvents(week, visibleEvents, todayIndex);
               const laneCount = placedEvents.reduce((max, placed) => Math.max(max, placed.lane + 1), 0);
@@ -510,7 +527,9 @@ export function TourCalendar({
                 ))}
               </ul>
             ) : (
-              <p className="tour-calendar__empty">{CALENDAR_MONTH_TOURS_EMPTY}</p>
+              <p className="tour-calendar__empty">
+                {isLoading ? LOADING_LABEL : CALENDAR_MONTH_TOURS_EMPTY}
+              </p>
             )}
             {allPostsLink && <AllToursLink link={allPostsLink} />}
           </div>

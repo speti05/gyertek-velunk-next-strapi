@@ -50,13 +50,14 @@ const htmlFull = emailWrapper(
       },
     ],
     notes: "Kérem, hogy a szállást lehetőleg kettős szobában foglalják!",
+    visitorLocale: "hu",
   }),
   texts.SYSTEM_EMAIL_SUBJECT.eventSignupAdmin,
   texts,
   "Gyertek Velünk"
 );
 
-// Variant B: minimal data, no companion, no invoice
+// Variant B: minimal data, no companion, no invoice, signed up on the English site
 const htmlMinimal = emailWrapper(
   getClientUrl(),
   adminEmailContent(texts, {
@@ -66,6 +67,7 @@ const htmlMinimal = emailWrapper(
     eventName: "Machu Picchu túra 2025",
     telephone: "+36 20 555 6789",
     wantInvoice: false,
+    visitorLocale: "en",
   }),
   texts.SYSTEM_EMAIL_SUBJECT.eventSignupAdmin,
   texts,

@@ -7,6 +7,7 @@ import Checkbox, { CheckboxProps } from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
+import InlineSpinner from "../custom-circular-progress/inline-spinner";
 import { MandatoryIndicator } from "../mandatory-indicator/mandatory-indicator";
 
 type CustomCheckboxProps = CheckboxProps & {
@@ -14,6 +15,8 @@ type CustomCheckboxProps = CheckboxProps & {
   error?: boolean;
   helperText?: string;
   isMandatory?: boolean;
+  /** A change is being saved: a spinner takes the place of the box. It stays focusable, so the caller ignores clicks meanwhile. */
+  loading?: boolean;
 };
 
 export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
@@ -21,6 +24,7 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
   error = false,
   helperText,
   isMandatory = false,
+  loading = false,
   slotProps,
   ...props
 }) => {
@@ -31,9 +35,18 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
         control={
           <Checkbox
             slotProps={{
-              input: { suppressHydrationWarning: true, ...((slotProps?.input as object) ?? {}) },
+              input: {
+                suppressHydrationWarning: true,
+                "aria-busy": loading || undefined,
+                ...((slotProps?.input as object) ?? {}),
+              },
             }}
             {...props}
+            // 24px like the box itself (theme.tsx), so the label does not move
+            {...(loading && {
+              icon: <InlineSpinner size="24px" />,
+              checkedIcon: <InlineSpinner size="24px" />,
+            })}
           />
         }
         label={

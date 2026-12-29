@@ -14,6 +14,7 @@ import CustomDatePicker from "@/components/custom-ui-components/custom-date-pick
 import { CustomSelect } from "@/components/custom-ui-components/custom-select/custom-select";
 import { CustomCheckbox } from "@/components/custom-ui-components/custom-checkbox/custom-checkbox";
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import { UserProfile } from "@/data/auth-service";
 import { formatDate } from "@/utils/format-date";
 import { formatFullName, nameFieldOrder } from "@/utils/format-name";
@@ -113,6 +114,10 @@ interface TourSignupDialogProps {
   open: boolean;
   onClose: () => void;
   onComplete: (data: SignupFormData) => void;
+  /** The signup is on its way: the dialog can neither be closed nor paged back meanwhile. */
+  isSubmitting: boolean;
+  /** Why the server turned the signup down. */
+  errorMessage?: string | null;
   userProfile: UserProfile;
   eventTitle: string;
   startDate?: string;
@@ -124,6 +129,8 @@ export function TourSignupDialog({
   open,
   onClose,
   onComplete,
+  isSubmitting,
+  errorMessage,
   userProfile,
   eventTitle,
   startDate,
@@ -175,6 +182,7 @@ export function TourSignupDialog({
   const [accepted, setAccepted] = useState(false);
 
   function handleClose() {
+    if (isSubmitting) return;
     setStep(0);
     setStepErrors({});
     setWantInvoice(false);
@@ -408,20 +416,27 @@ export function TourSignupDialog({
           {SIGNUP_CLOSE_LABEL}
         </CustomButton>
       ) : (
-        <CustomButton variant="outlined" color="inherit" sx={{ flex: 1 }} onClick={handleBack}>
+        <CustomButton
+          variant="outlined"
+          color="inherit"
+          sx={{ flex: 1 }}
+          disabled={isSubmitting}
+          onClick={handleBack}
+        >
           {SIGNUP_BACK_LABEL}
         </CustomButton>
       )}
       {isLastStep ? (
-        <CustomButton
-          variant="contained"
+        <SubmitButton
+          text={SIGNUP_SUBMIT_LABEL}
+          type="button"
+          size="medium"
           color="primary"
           sx={{ flex: 1 }}
           disabled={!accepted}
+          loading={isSubmitting}
           onClick={handleSubmit}
-        >
-          {SIGNUP_SUBMIT_LABEL}
-        </CustomButton>
+        />
       ) : (
         <CustomButton variant="contained" color="primary" sx={{ flex: 1 }} onClick={handleNext}>
           {SIGNUP_NEXT_LABEL}
@@ -893,6 +908,8 @@ export function TourSignupDialog({
               error={!accepted}
               isMandatory
             />
+
+            <CustomAlertMessage errorMessage={errorMessage} />
           </CustomBox>
         )}
       </CustomDialog>

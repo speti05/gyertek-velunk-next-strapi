@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { LOCALES, isEntryPath, switchLocalePath, type Locale } from "@/i18n/config";
 import { useLocale, useTexts } from "@/context/locale-context";
 import { usePageAlternates } from "@/context/page-alternates-context";
+import InlineSpinner from "../custom-ui-components/custom-circular-progress/inline-spinner";
 import CustomIcon from "../custom-ui-components/custom-icon/custom-icon";
 import CustomFlag from "../custom-ui-components/custom-flag/custom-flag";
 import CustomTooltip from "../custom-ui-components/custom-tooltip/custom-tooltip";
@@ -38,14 +39,28 @@ export function LanguageSwitcher({
   // A language picked before the page has told its alternates, and the page it was picked on
   const pending = useRef<{ locale: Locale; pathname: string } | null>(null);
 
+  // The language being switched to, and the page it was picked on
+  const [picked, setPicked] = useState<{ locale: Locale; pathname: string } | null>(null);
+  const [isNavigating, startNavigation] = useTransition();
+  const isWaitingForAlternates =
+    picked?.pathname === pathname && !alternates && isEntryPath(pathname);
+  const loadingLocale = isNavigating || isWaitingForAlternates ? picked?.locale : undefined;
+
+  // Moved on to another page: coming back to the first one must not look like waiting again
+  if (picked && !isNavigating && picked.pathname !== pathname) setPicked(null);
+
   const switchTo = useCallback(
     (locale: Locale) => {
       // A full navigation rather than a soft push: the locale changes the whole tree,
       // including the <html lang> attribute rendered by the layout.
-      router.push(alternates?.[locale] ?? switchLocalePath(pathname, locale));
-      router.refresh();
+      startNavigation(() => {
+        router.push(alternates?.[locale] ?? switchLocalePath(pathname, locale));
+        router.refresh();
+        // Part of the transition: the mobile panel only closes once the new page is there
+        onNavigate?.();
+      });
     },
-    [alternates, pathname, router]
+    [alternates, onNavigate, pathname, router]
   );
 
   useEffect(() => {
@@ -62,10 +77,14 @@ export function LanguageSwitcher({
 
   const select = (locale: Locale) => {
     setAnchorEl(null);
-    onNavigate?.();
     if (locale === activeLocale) {
       pending.current = null;
-    } else if (!alternates && isEntryPath(pathname)) {
+      setPicked(null);
+      onNavigate?.();
+      return;
+    }
+    setPicked({ locale, pathname });
+    if (!alternates && isEntryPath(pathname)) {
       // The header is clickable before the content is: guessing the URL now would lead to a
       // 404, as the slug differs per language. The effect above switches once it is known.
       pending.current = { locale, pathname };
@@ -86,7 +105,12 @@ export function LanguageSwitcher({
           options={LOCALES.map((locale) => ({
             value: locale,
             label: LANGUAGE_NAMES[locale],
-            icon: <CustomFlag locale={locale} className="language-switcher__flag" />,
+            icon:
+              locale === loadingLocale ? (
+                <InlineSpinner />
+              ) : (
+                <CustomFlag locale={locale} className="language-switcher__flag" />
+              ),
           }))}
         />
       </div>
@@ -103,11 +127,12 @@ export function LanguageSwitcher({
           aria-label={LANGUAGE_SWITCHER_LABEL}
           aria-haspopup="menu"
           aria-expanded={Boolean(anchorEl)}
+          aria-busy={Boolean(loadingLocale) || undefined}
           suppressHydrationWarning
         >
           <CustomFlag locale={activeLocale} className="language-switcher__flag" />
           <span className="language-switcher__current">{LANGUAGE_SHORT_NAMES[activeLocale]}</span>
-          <CustomIcon name="expandMore" fontSize="inherit" />
+          {loadingLocale ? <InlineSpinner /> : <CustomIcon name="expandMore" fontSize="inherit" />}
         </button>
       </CustomTooltip>
 

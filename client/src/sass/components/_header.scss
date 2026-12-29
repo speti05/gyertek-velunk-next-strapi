@@ -341,10 +341,6 @@ li {
   font-weight: 600;
 }
 
-.header-account__logout-form {
-  display: contents;
-}
-
 // The dropdown renders in a portal, so these are written flat - they cannot be nested
 // under .site-header.
 // MUI's own MenuItem padding is emotion, injected after this stylesheet, so a single

@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState, useTransition } from "react";
 import { useAuth } from "@/context/auth-context";
 import { useLocalizedPath, useTexts } from "@/context/locale-context";
 import { logoutAction } from "@/data/auth-actions";
 import { Route } from "@/i18n/config";
+import InlineSpinner from "../custom-ui-components/custom-circular-progress/inline-spinner";
 import CustomIcon from "../custom-ui-components/custom-icon/custom-icon";
 import CustomLink from "../custom-ui-components/custom-link/custom-link";
 import CustomTooltip from "../custom-ui-components/custom-tooltip/custom-tooltip";
@@ -35,7 +36,16 @@ export function HeaderAccount({ variant, onNavigate }: Readonly<HeaderAccountPro
   } = useTexts();
   const localizePath = useLocalizedPath();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const logoutFormRef = useRef<HTMLFormElement>(null);
+  const [isLoggingOut, startLogout] = useTransition();
+
+  const logout = () => {
+    if (isLoggingOut) return;
+    startLogout(() => {
+      // Part of the transition: the mobile panel only closes once the login page is there
+      onNavigate?.();
+      return logoutAction();
+    });
+  };
 
   const displayName = userEmail ? userEmail.split("@")[0] : "";
   const initial = displayName.charAt(0).toUpperCase();
@@ -81,18 +91,18 @@ export function HeaderAccount({ variant, onNavigate }: Readonly<HeaderAccountPro
               </span>
             </CustomLink>
 
-            <form action={logoutAction} className="header-account__logout-form">
-              <button
-                type="submit"
-                className="header-auth-button header-auth-button--mobile"
-                suppressHydrationWarning
-              >
-                <span className="header-auth-button__inner">
-                  <CustomIcon name="logout" fontSize="inherit" />
-                  <span>{AUTH_LOGOUT_LABEL}</span>
-                </span>
-              </button>
-            </form>
+            <button
+              type="button"
+              className="header-auth-button header-auth-button--mobile"
+              onClick={logout}
+              aria-busy={isLoggingOut || undefined}
+              suppressHydrationWarning
+            >
+              <span className="header-auth-button__inner">
+                {isLoggingOut ? <InlineSpinner /> : <CustomIcon name="logout" fontSize="inherit" />}
+                <span>{AUTH_LOGOUT_LABEL}</span>
+              </span>
+            </button>
           </>
         ) : (
           loginButton
@@ -115,19 +125,16 @@ export function HeaderAccount({ variant, onNavigate }: Readonly<HeaderAccountPro
           aria-label={HEADER_ACCOUNT_MENU_LABEL}
           aria-haspopup="menu"
           aria-expanded={Boolean(anchorEl)}
+          aria-busy={isLoggingOut || undefined}
           suppressHydrationWarning
         >
           <span className="header-account__avatar" aria-hidden="true">
             {initial}
           </span>
           <span className="header-account__name">{displayName}</span>
-          <CustomIcon name="expandMore" fontSize="inherit" />
+          {isLoggingOut ? <InlineSpinner /> : <CustomIcon name="expandMore" fontSize="inherit" />}
         </button>
       </CustomTooltip>
-
-      {/* The logout server action lives on a form that is never shown: a <form> cannot
-          sit inside the menu's <ul>, so the menu entry submits this one instead. */}
-      <form ref={logoutFormRef} action={logoutAction} className="header-account__logout-form" />
 
       <CustomMenu
         color="primary"
@@ -155,7 +162,7 @@ export function HeaderAccount({ variant, onNavigate }: Readonly<HeaderAccountPro
           className="header-account__item"
           onClick={() => {
             setAnchorEl(null);
-            logoutFormRef.current?.requestSubmit();
+            logout();
           }}
         >
           <span className="header-account__item-inner">

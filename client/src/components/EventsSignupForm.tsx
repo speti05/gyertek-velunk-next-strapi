@@ -62,7 +62,7 @@ function EventSignupFormInner({
   const localizePath = useLocalizedPath();
   const locale = useLocale();
   const [formState, formAction] = useActionState(eventsSubscribeAction, INITIAL_STATE);
-  const dispatch = useRecaptchaAction(formAction, "event_signup");
+  const [dispatch, isSubmitting] = useRecaptchaAction(formAction, "event_signup");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
 
@@ -77,11 +77,11 @@ function EventSignupFormInner({
     }
   }
 
-  async function handleSignupComplete(data: SignupFormData) {
+  function handleSignupComplete(data: SignupFormData) {
     const formData = new FormData();
     formData.set("eventId", eventId ?? "");
     formData.set("signupData", JSON.stringify(data));
-    await dispatch(formData);
+    void dispatch(formData);
   }
 
   const errorMessage = formState?.strapiErrors?.message ?? formState?.errorMessage;
@@ -216,7 +216,11 @@ function EventSignupFormInner({
       <div className="signup-form__signup">
         {renderSignupArea()}
 
-        <CustomAlertMessage errorMessage={errorMessage} successMessage={successMessage} />
+        {/* While the dialog is open it shows the error itself - here it would be hidden behind it */}
+        <CustomAlertMessage
+          errorMessage={dialogOpen ? null : errorMessage}
+          successMessage={successMessage}
+        />
       </div>
 
       {blocksContent}
@@ -226,6 +230,8 @@ function EventSignupFormInner({
           open={dialogOpen}
           onClose={() => setDialogOpen(false)}
           onComplete={handleSignupComplete}
+          isSubmitting={isSubmitting}
+          errorMessage={errorMessage}
           userProfile={userProfile}
           eventTitle={eventTitle}
           startDate={startDate}

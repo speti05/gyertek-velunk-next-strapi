@@ -1,8 +1,9 @@
 "use client";
-import { FC } from "react";
+import { FC, useTransition } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
 import CustomIcon from "@/components/custom-ui-components/custom-icon/custom-icon";
+import InlineSpinner from "@/components/custom-ui-components/custom-circular-progress/inline-spinner";
 import { useTexts } from "@/context/locale-context";
 import { scrollWindowTo } from "@/utils/scroll";
 
@@ -37,16 +38,19 @@ interface PaginationArrowProps {
 // Arrow button component for navigation
 const PaginationArrow: FC<PaginationArrowProps> = ({ direction, href, label }) => {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const isLeft = direction === "left";
 
   return (
     <CustomButton
       onClick={(e) => {
         e.preventDefault();
-        if (!href) return;
+        if (!href || isPending) return;
         // Client-side navigation without Next's own scroll handling, which would jump to the
         // top of the whole page - the list's top is where the new page starts
-        router.push(href, { scroll: false });
+        startTransition(() => {
+          router.push(href, { scroll: false });
+        });
         scrollToListTop(e.currentTarget);
       }}
       variant="contained"
@@ -56,9 +60,15 @@ const PaginationArrow: FC<PaginationArrowProps> = ({ direction, href, label }) =
       // No page in that direction
       disabled={!href}
       aria-label={label}
+      // Not the button's own `loading`: that disables it, and paging on by keyboard would lose the focus
+      aria-busy={isPending || undefined}
       className="pagination-arrow"
     >
-      <CustomIcon name={isLeft ? "chevronLeft" : "chevronRight"} fontSize="inherit" />
+      {isPending ? (
+        <InlineSpinner />
+      ) : (
+        <CustomIcon name={isLeft ? "chevronLeft" : "chevronRight"} fontSize="inherit" />
+      )}
     </CustomButton>
   );
 };

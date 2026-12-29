@@ -4,13 +4,16 @@ import React, { useState } from "react";
 import { useTexts } from "@/context/locale-context";
 import { FormControl, TextField, TextFieldProps, InputAdornment, IconButton } from "@mui/material";
 import CustomIcon from "../custom-icon/custom-icon";
+import InlineSpinner from "../custom-circular-progress/inline-spinner";
 
 type CustomTextInputInputProps = Omit<TextFieldProps, "error"> & {
   error?: string | boolean;
+  /** What the value was sent for has not arrived yet: a spinner turns at the end of the field. */
+  loading?: boolean;
 };
 
 const CustomTextInput = React.forwardRef<HTMLInputElement, CustomTextInputInputProps>(
-  ({ error, type, slotProps, ...props }, ref) => {
+  ({ error, type, slotProps, loading = false, ...props }, ref) => {
     const { AUTH_HIDE_PASSWORD_LABEL, AUTH_SHOW_PASSWORD_LABEL } = useTexts();
     const isPassword = type === "password";
     const [showPassword, setShowPassword] = useState(false);
@@ -29,6 +32,12 @@ const CustomTextInput = React.forwardRef<HTMLInputElement, CustomTextInputInputP
       </InputAdornment>
     ) : undefined;
 
+    const loadingAdornment = loading ? (
+      <InputAdornment position="end">
+        <InlineSpinner size="24px" />
+      </InputAdornment>
+    ) : undefined;
+
     return (
       <FormControl fullWidth>
         <TextField
@@ -40,10 +49,11 @@ const CustomTextInput = React.forwardRef<HTMLInputElement, CustomTextInputInputP
             ...(slotProps ?? {}),
             input: {
               ...((slotProps?.input as object) ?? {}),
-              endAdornment: passwordAdornment,
+              endAdornment: passwordAdornment ?? loadingAdornment,
               suppressHydrationWarning: true,
             },
             htmlInput: {
+              "aria-busy": loading || undefined,
               ...((slotProps?.htmlInput as object) ?? {}),
               suppressHydrationWarning: true,
             },

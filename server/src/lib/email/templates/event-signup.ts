@@ -1,4 +1,4 @@
-import type { StrapiTexts } from "../../../i18n/get-strapi-texts";
+import type { Locale, StrapiTexts } from "../../../i18n/get-strapi-texts";
 import { getCountryName } from "../../country-name";
 
 // Same format as the site's Price component (client/src/utils/format-price.ts). Older entries may still hold separators, so only the digits are kept.
@@ -196,6 +196,16 @@ function formatTaxNumber(digits: string | undefined): string | undefined {
   return `${d.slice(0, 8)}-${d.slice(8, 9)}-${d.slice(9, 11)}`;
 }
 
+/** An eye-catching line above the data of the admin notification. */
+const highlightedNote = (note: string) => `
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:8px;overflow:hidden;border-left:6px solid #D9822B;margin-bottom:24px;">
+        <tr>
+          <td bgcolor="#FFE9B8" style="padding:16px 20px;">
+            <p style="font-family:'Source Sans 3',Arial,sans-serif;color:#7A3E00;font-size:17px;line-height:24px;font-weight:700;margin:0;">&#9888;&#65039; ${note}</p>
+          </td>
+        </tr>
+      </table>`;
+
 export const adminEmailContent = (
   t: StrapiTexts,
   {
@@ -223,6 +233,7 @@ export const adminEmailContent = (
   fbLink,
   companions,
   notes,
+  visitorLocale,
 }: {
   firstName: string;
   lastName: string;
@@ -248,6 +259,8 @@ export const adminEmailContent = (
   fbLink?: string;
   companions?: CompanionData[];
   notes?: string;
+  /** The language of the site the visitor signed up on - not that of this e-mail */
+  visitorLocale: Locale;
   }
 ) => {
   const billingAddress = [billingZip, billingCity, billingStreet, billingHouseNumber]
@@ -344,6 +357,7 @@ export const adminEmailContent = (
 
       <h2 style="font-family:'Source Sans 3',Arial,sans-serif;color:#377F76;font-size:26px;margin:0 0 8px;letter-spacing:1px;font-weight:400;">${t.EVENT_SIGNUP_ADMIN_TITLE}</h2>
       <p style="font-family:'Source Sans 3',Arial,sans-serif;color:#555555;font-size:16px;line-height:26px;margin:0 0 24px;">${t.EVENT_SIGNUP_ADMIN_INTRO}</p>
+${visitorLocale === "en" ? highlightedNote(t.EVENT_SIGNUP_ADMIN_ENGLISH_SITE_NOTE) : ""}
 
       ${turaSection}
 

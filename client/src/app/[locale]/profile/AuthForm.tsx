@@ -3,10 +3,9 @@
 import { useLocalizedPath, useTexts } from "@/context/locale-context";
 
 import { useActionState, useRef } from "react";
-import { useFormStatus } from "react-dom";
 import { authAction } from "@/data/auth-actions";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
-import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
 import CustomLink from "@/components/custom-ui-components/custom-link/custom-link";
 import { useRecaptchaSubmit } from "@/hooks/use-recaptcha-submit";
@@ -18,24 +17,6 @@ const INITIAL_STATE = {
   errorMessage: null,
 };
 
-function SubmitBtn() {
-  const { LOADING_LABEL, AUTH_LOGIN_LABEL } = useTexts();
-  const { pending } = useFormStatus();
-  return (
-    <div className="auth-page__buttons">
-      <CustomButton
-        type="submit"
-        variant="contained"
-        color="primary"
-        size="large"
-        disabled={pending}
-      >
-        {pending ? LOADING_LABEL : AUTH_LOGIN_LABEL}
-      </CustomButton>
-    </div>
-  );
-}
-
 /** A notice rendered above the form, e.g. the reason the visitor was sent back here. */
 type AuthFormProps = { notice?: string };
 
@@ -44,7 +25,7 @@ function AuthFormInner({ notice }: AuthFormProps) {
   const localizePath = useLocalizedPath();
   const [formState, formAction] = useActionState(authAction, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
-  const handleSubmit = useRecaptchaSubmit(formRef, formAction, "auth");
+  const [handleSubmit, isPending] = useRecaptchaSubmit(formRef, formAction, "auth");
 
   return (
     <>
@@ -69,7 +50,9 @@ function AuthFormInner({ notice }: AuthFormProps) {
           slotProps={{ htmlInput: { maxLength: MAX_PASSWORD } }}
         />
         <CustomAlertMessage errorMessage={formState?.errorMessage} />
-        <SubmitBtn />
+        <div className="auth-page__buttons">
+          <SubmitButton text={AUTH_LOGIN_LABEL} color="primary" loading={isPending} />
+        </div>
         <div className="auth-page__divider">{AUTH_DIVIDER_LABEL}</div>
         <p className="auth-page__hint hint">
           {AUTH_NO_ACCOUNT_HINT}{" "}

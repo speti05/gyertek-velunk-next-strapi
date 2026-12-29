@@ -216,6 +216,9 @@ signup notifications — sender name, subject, body, tour title and name order a
 They take their texts from `getAdminTexts()` (`server/src/i18n/get-strapi-texts.ts`), never from
 the request's locale. A new admin notification has to do the same.
 
+The tour signup notification carries a highlighted line when the visitor signed up on the English
+site (`EVENT_SIGNUP_ADMIN_ENGLISH_SITE_NOTE`); a signup on the Hungarian site has no such line.
+
 ### Order of names
 
 Hungarian puts the family name first, **every other language the given name**. This applies to

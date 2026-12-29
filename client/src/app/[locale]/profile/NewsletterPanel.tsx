@@ -24,7 +24,7 @@ interface NewsletterPanelProps {
 export function NewsletterPanel({ isNewsletterSubscribed }: NewsletterPanelProps) {
   const { PROFILE_NEWSLETTER_SECTION, PROFILE_NEWSLETTER_SUBSCRIBE_LABEL, PROFILE_NEWSLETTER_HINT } =
     useTexts();
-  const [newsletterState, newsletterAction] = useActionState(toggleNewsletterSubscriptionAction, {
+  const [newsletterState, newsletterAction, isPending] = useActionState(toggleNewsletterSubscriptionAction, {
     subscribed: isNewsletterSubscribed,
     errorMessage: null,
     successMessage: null,
@@ -32,6 +32,7 @@ export function NewsletterPanel({ isNewsletterSubscribed }: NewsletterPanelProps
   const newsletterSuccessMsg = useFlashMessage(newsletterState);
 
   const toggle = () => {
+    if (isPending) return;
     const formData = new FormData();
     formData.set("subscribe", newsletterState.subscribed ? "false" : "true");
     startTransition(() => newsletterAction(formData));
@@ -46,6 +47,7 @@ export function NewsletterPanel({ isNewsletterSubscribed }: NewsletterPanelProps
           label={PROFILE_NEWSLETTER_SUBSCRIBE_LABEL}
           checked={newsletterState.subscribed}
           size="large"
+          loading={isPending}
           onChange={toggle}
         />
         <CustomAlertMessage

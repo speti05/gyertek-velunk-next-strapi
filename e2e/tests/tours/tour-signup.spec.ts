@@ -178,6 +178,12 @@ test.describe("Jelentkezés túrára", () => {
     await docScreenshot(mailPage.locator("body"), "UC-TOUR-06-email");
     await mailPage.close();
 
+    // The admin notification only mentions the language of the site for an English signup (UC-TOUR-09)
+    const adminMail = await waitForMail(
+      (sent) => sent.html.includes(`mailto:${user.email}`) && sent.subject === mailTexts.EVENT_SIGNUP_ADMIN_MAIL_SUBJECT(OPEN_TOUR.title)
+    );
+    expect(adminMail.html).not.toContain(mailTexts.EVENT_SIGNUP_ADMIN_ENGLISH_SITE_NOTE);
+
     // The tour cannot be signed up for twice
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(tour.signupButton).toBeDisabled();
@@ -303,6 +309,8 @@ test.describe("Jelentkezés túrára", () => {
       (sent) => sent.html.includes(`mailto:${user.email}`) && sent.subject === mailTexts.EVENT_SIGNUP_ADMIN_MAIL_SUBJECT(OPEN_TOUR.title)
     );
     expect(adminMail.html).toContain(mailTexts.EVENT_SIGNUP_ADMIN_TITLE);
+    // ...with a note that the visitor used the English site
+    expect(adminMail.html).toContain(mailTexts.EVENT_SIGNUP_ADMIN_ENGLISH_SITE_NOTE);
     expect(adminMail.html).toContain('<html lang="hu">');
     expect(adminMail.html).toContain("Hiker Test");
     // ...and so do the values stored as codes

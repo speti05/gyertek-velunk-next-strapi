@@ -135,6 +135,9 @@ export const EVENT_SIGNUP_NEXT_STEPS = [
 // Event signup — admin notification
 export const EVENT_SIGNUP_ADMIN_TITLE = "Új túrajelentkezés érkezett";
 export const EVENT_SIGNUP_ADMIN_INTRO = "Az alábbi személy regisztrált az egyik túrátokra.";
+/** Highlighted in the admin notification when the visitor signed up on the English site */
+export const EVENT_SIGNUP_ADMIN_ENGLISH_SITE_NOTE =
+  "A jelentkező az angol nyelvű oldalról regisztrált.";
 export const EVENT_SIGNUP_SECTION_TOUR = "Túra";
 export const EVENT_SIGNUP_SECTION_APPLICANT = "Jelentkező adatai";
 export const EVENT_SIGNUP_SECTION_INVOICING = "Számlázás";

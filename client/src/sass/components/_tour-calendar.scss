@@ -198,6 +198,12 @@ $wide: 1100px;
 
   &__weeks {
     margin: 0.4rem 0.8rem 0;
+    transition: opacity 0.2s;
+
+    // The tours of the year are still on their way
+    &--loading {
+      opacity: 0.5;
+    }
   }
 
   &__week {

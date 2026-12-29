@@ -112,6 +112,7 @@ export const sendSignupEmails = async (
         birthCountry, birthPlace, birthDate,
         documentType, documentNumber, documentIssueDate, documentExpiryDate,
         allergies, fbLink, companions, notes,
+        visitorLocale: locale,
       }),
       adminTexts.SYSTEM_EMAIL_SUBJECT.eventSignupAdmin,
       adminTexts,

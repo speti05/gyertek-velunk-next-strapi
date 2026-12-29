@@ -3,10 +3,9 @@
 import { useTexts } from "@/context/locale-context";
 
 import { useActionState, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { resetPasswordAction } from "@/data/auth-actions";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
-import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
 import { useRecaptchaSubmit } from "@/hooks/use-recaptcha-submit";
 import { MAX_PASSWORD } from "@/components/custom-ui-components/custom-text-input/input-length-limits";
@@ -17,22 +16,12 @@ const INITIAL_STATE = {
   errorMessage: null,
 };
 
-function SubmitBtn() {
-  const { LOADING_LABEL, AUTH_SAVE_LABEL } = useTexts();
-  const { pending } = useFormStatus();
-  return (
-    <CustomButton type="submit" variant="contained" color="primary" size="large" disabled={pending}>
-      {pending ? LOADING_LABEL : AUTH_SAVE_LABEL}
-    </CustomButton>
-  );
-}
-
 function ResetPasswordFormInner({ code }: { code: string }) {
-  const { AUTH_NEW_PASSWORD_LABEL, AUTH_CONFIRM_PASSWORD_LABEL } = useTexts();
+  const { AUTH_NEW_PASSWORD_LABEL, AUTH_CONFIRM_PASSWORD_LABEL, AUTH_SAVE_LABEL } = useTexts();
   const [formState, formAction] = useActionState(resetPasswordAction, INITIAL_STATE);
   const [password, setPassword] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const handleSubmit = useRecaptchaSubmit(formRef, formAction, "reset_password");
+  const [handleSubmit, isPending] = useRecaptchaSubmit(formRef, formAction, "reset_password");
 
   return (
     <form ref={formRef} className="auth-page__form" onSubmit={handleSubmit}>
@@ -57,7 +46,7 @@ function ResetPasswordFormInner({ code }: { code: string }) {
       />
       <CustomAlertMessage errorMessage={formState?.errorMessage} />
       <div className="auth-page__buttons">
-        <SubmitBtn />
+        <SubmitButton text={AUTH_SAVE_LABEL} color="primary" loading={isPending} />
       </div>
     </form>
   );

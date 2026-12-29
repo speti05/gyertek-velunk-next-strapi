@@ -1,29 +1,31 @@
 "use client";
 
-import { useTexts } from "@/context/locale-context";
+import type { ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
 import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
 
-interface SubmitButtonProps {
+interface SubmitButtonProps extends Omit<ComponentProps<typeof CustomButton>, "children"> {
   text: string;
-  className?: string;
-  disabled?: boolean;
+  /**
+   * Whether the answer is still awaited. May be left out in a `<form action>`, where the button
+   * finds out by itself; a form sent through useRecaptchaSubmit() has to pass the hook's flag.
+   */
+  loading?: boolean;
 }
 
-export function SubmitButton({ text, className, disabled }: Readonly<SubmitButtonProps>) {
-  const { LOADING_LABEL } = useTexts();
-  const status = useFormStatus();
+/** The button that sends something to the server - every form uses this one. */
+export function SubmitButton({ text, loading, ...props }: Readonly<SubmitButtonProps>) {
+  const { pending } = useFormStatus();
   return (
     <CustomButton
       variant="contained"
       type="submit"
       size="large"
       color="secondary"
-      aria-disabled={status.pending || disabled}
-      disabled={status.pending || disabled}
-      className={className}
+      {...props}
+      loading={loading ?? pending}
     >
-      {status.pending ? LOADING_LABEL : text}
+      {text}
     </CustomButton>
   );
 }

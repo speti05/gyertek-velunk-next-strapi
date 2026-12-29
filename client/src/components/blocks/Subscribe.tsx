@@ -2,7 +2,7 @@
 import type { SubscribeProps } from "@/types";
 import { useActionState, useRef, useState } from "react";
 import { subscribeAction } from "@/data/actions";
-import CustomButton from "@/components/custom-ui-components/custom-button/custom-button";
+import { SubmitButton } from "@/components/SubmitButton";
 import CustomTextInput from "@/components/custom-ui-components/custom-text-input/custom-text-input";
 import { CustomAlertMessage } from "@/components/custom-ui-components/custom-alert/custom-alert-message";
 import { getStrapiMediaURL } from "@/utils/get-strapi-url";
@@ -26,7 +26,7 @@ export function Subscribe({
 }: Readonly<SubscribeProps>) {
   const [formState, formAction] = useActionState(subscribeAction, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
-  const handleSubmit = useRecaptchaSubmit(formRef, formAction, "newsletter_subscribe");
+  const [handleSubmit, isPending] = useRecaptchaSubmit(formRef, formAction, "newsletter_subscribe");
 
   const displayedSuccess = useFlashMessage(formState);
   const [inputKey, setInputKey] = useState(0);
@@ -59,9 +59,7 @@ export function Subscribe({
                 <CustomAlertMessage successMessage={displayedSuccess} errorMessage={errorMessage} />
               </div>
             )}
-            <CustomButton type="submit" variant="contained" size="large">
-              {buttonText}
-            </CustomButton>
+            <SubmitButton text={buttonText} color="primary" loading={isPending} />
           </form>
         </div>
       </div>
